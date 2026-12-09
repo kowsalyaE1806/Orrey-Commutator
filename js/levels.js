@@ -1,6 +1,7 @@
 /**
- * Level 1 definition for Orrery Commutator:
+ * Level 1 & Level 2 definitions for Orrery Commutator:
  * Level 1: Orbital Training
+ * Level 2: Mechanical Arena
  */
 (function (global) {
   'use strict';
@@ -98,6 +99,120 @@
         { radius: 210, angle: 0.95, collected: false },
         { radius: 210, angle: 3.1, collected: false },
         { radius: 95, angle: 1.2, collected: false },
+      ],
+    },
+    {
+      id: 2,
+      name: 'Mechanical Arena',
+      difficulty: 'Intermediate',
+      subtitle: 'Multiple rings, moving gear obstacles, and timed chrono switches',
+      timeLimit: 120,
+      parTime: 58,
+      gravity: 185,
+      arenaRadius: 405,
+      maxShields: 3,
+      launcher: {
+        radius: 356,
+        angle: -Math.PI / 2,
+        vx: 205,
+        vy: 35,
+      },
+      target: {
+        x: 0,
+        y: 0,
+        r: 38,
+        locked: false,
+        label: 'ARENA CORE',
+      },
+      rings: [
+        {
+          id: 1,
+          name: 'Outer Gear Ring',
+          radius: 320,
+          wallHalf: 7,
+          angle: 1.2,
+          rotSpeed: 1.75,
+          angularVel: 0,
+          color: '#e0ad48',
+          gaps: [
+            { start: 0.35, end: 1.15 },
+            { start: 3.55, end: 4.35 },
+          ],
+        },
+        {
+          id: 2,
+          name: 'Middle Chrono Ring',
+          radius: 222,
+          wallHalf: 7,
+          angle: 2.75,
+          rotSpeed: 1.85,
+          angularVel: 0,
+          color: '#c98836',
+          gaps: [
+            { start: 5.15, end: 6.02, gateId: 'gate_l2_timed' },
+          ],
+        },
+        {
+          id: 3,
+          name: 'Inner Vault Ring',
+          radius: 126,
+          wallHalf: 7,
+          angle: 0.35,
+          rotSpeed: 1.95,
+          angularVel: 0,
+          color: '#b8742b',
+          gaps: [
+            { start: 4.0, end: 4.82 },
+          ],
+        },
+      ],
+      gates: {
+        gate_l2_timed: {
+          id: 'gate_l2_timed',
+          label: 'Chrono Gate',
+          open: false,
+          timed: true,
+          remaining: 0,
+          duration: 12.0,
+        },
+      },
+      switches: [
+        {
+          id: 'sw_l2_chrono',
+          label: 'Chrono τ',
+          radius: 256,
+          angle: -2.1,
+          r: 23,
+          gateId: 'gate_l2_timed',
+          timed: true,
+          duration: 12.0,
+          active: false,
+          flash: 0,
+        },
+      ],
+      obstacles: [
+        { kind: 'orbit', orbitRadius: 274, angle: 0.5, speed: 0.85, r: 15, hazard: false },
+        { kind: 'orbit', orbitRadius: 274, angle: 3.6, speed: -0.7, r: 14, hazard: false },
+        { kind: 'oscillate', orbitRadius: 170, minAngle: -1.1, maxAngle: 1.1, phase: 0, speed: 1.45, r: 14, hazard: true },
+        { kind: 'orbit', orbitRadius: 78, angle: 1.8, speed: -1.25, r: 12, hazard: true },
+      ],
+      bumpers: [
+        { x: 256, y: -256, r: 17, kick: 225, points: 75, flash: 0, cooldown: 0 },
+        { x: -256, y: 256, r: 17, kick: 225, points: 75, flash: 0, cooldown: 0 },
+        { x: -124, y: -124, r: 15, kick: 215, points: 75, flash: 0, cooldown: 0 },
+      ],
+      boosts: [
+        { radius: 348, angle: 0.4, dirOffset: Math.PI / 2, power: 175, r: 24, flash: 0 },
+        { radius: 252, angle: 1.45, dirOffset: Math.PI / 2, power: 175, r: 24, flash: 0 },
+        { radius: 156, angle: 2.95, dirOffset: Math.PI / 2, power: 165, r: 22, flash: 0 },
+      ],
+      gems: [
+        { radius: 348, angle: 1.1, collected: false },
+        { radius: 348, angle: 3.9, collected: false },
+        { radius: 254, angle: -0.5, collected: false },
+        { radius: 254, angle: 2.5, collected: false },
+        { radius: 158, angle: -2.4, collected: false },
+        { radius: 78, angle: -0.6, collected: false },
       ],
     },
   ];
