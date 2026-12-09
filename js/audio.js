@@ -171,7 +171,7 @@
       if (this.musicPlaying) return;
       if (!this.init()) return;
       this.musicPlaying = true;
-      const scale = [146.83, 174.61, 220.0, 261.63, 293.66, 349.23, 293.66, 220.0]; // D minor celestial clockwork
+      const scale = [146.83, 174.61, 220.0, 261.63, 293.66, 349.23, 293.66, 220.0];
       const bass = [73.42, 73.42, 87.31, 65.41];
 
       const tick = () => {
@@ -202,5 +202,18 @@
     }
   }
 
-  global.OrreryAudio = new SoundEngine();
+  const audioInstance = new SoundEngine();
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (!audioInstance.ctx) return;
+      if (document.hidden) {
+        audioInstance.ctx.suspend().catch(() => {});
+      } else if (!audioInstance.muted) {
+        audioInstance.ctx.resume().catch(() => {});
+      }
+    });
+  }
+
+  global.OrreryAudio = audioInstance;
 })(typeof window !== 'undefined' ? window : globalThis);
