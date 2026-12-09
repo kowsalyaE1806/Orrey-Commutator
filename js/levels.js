@@ -1,7 +1,8 @@
 /**
- * Level 1 & Level 2 definitions for Orrery Commutator:
+ * Exact 3 playable levels for Orrery Commutator:
  * Level 1: Orbital Training
  * Level 2: Mechanical Arena
+ * Level 3: Cosmic Championship
  */
 (function (global) {
   'use strict';
@@ -213,6 +214,172 @@
         { radius: 254, angle: 2.5, collected: false },
         { radius: 158, angle: -2.4, collected: false },
         { radius: 78, angle: -0.6, collected: false },
+      ],
+    },
+    {
+      id: 3,
+      name: 'Cosmic Championship',
+      difficulty: 'Championship',
+      subtitle: 'Interconnected orbital paths, dual polarity locks, and the Grand Vault',
+      timeLimit: 150,
+      parTime: 80,
+      gravity: 190,
+      arenaRadius: 405,
+      maxShields: 3,
+      launcher: {
+        radius: 364,
+        angle: -Math.PI / 2,
+        vx: 210,
+        vy: 38,
+      },
+      target: {
+        x: 0,
+        y: 0,
+        r: 36,
+        locked: false,
+        label: 'CHAMPIONSHIP CORE',
+      },
+      rings: [
+        {
+          id: 1,
+          name: 'Outer Observatory',
+          radius: 332,
+          wallHalf: 7,
+          angle: 0.7,
+          rotSpeed: 1.75,
+          angularVel: 0,
+          color: '#f0be59',
+          gaps: [
+            { start: 0.15, end: 0.95 },
+            { start: 3.3, end: 4.1 },
+          ],
+        },
+        {
+          id: 2,
+          name: 'Commutator Ring',
+          radius: 248,
+          wallHalf: 7,
+          angle: 2.4,
+          rotSpeed: 1.82,
+          angularVel: 0,
+          color: '#d4943a',
+          gaps: [
+            { start: 4.25, end: 5.08, gateId: 'gate_l3_alpha' },
+          ],
+        },
+        {
+          id: 3,
+          name: 'Astrolabe Ring',
+          radius: 164,
+          wallHalf: 7,
+          angle: 4.1,
+          rotSpeed: 1.9,
+          angularVel: 0,
+          color: '#c27a2c',
+          gaps: [
+            { start: 2.45, end: 3.28, gateId: 'gate_l3_beta' },
+          ],
+        },
+        {
+          id: 4,
+          name: 'Grand Vault Seal',
+          radius: 88,
+          wallHalf: 6.5,
+          angle: 1.5,
+          rotSpeed: 2.0,
+          angularVel: 0,
+          color: '#ffd166',
+          gaps: [
+            { start: 0.0, end: 0.85, gateId: 'gate_l3_vault' },
+          ],
+        },
+      ],
+      gates: {
+        gate_l3_alpha: {
+          id: 'gate_l3_alpha',
+          label: 'Alpha Gate',
+          open: false,
+          timed: false,
+          remaining: 0,
+          duration: 0,
+        },
+        gate_l3_beta: {
+          id: 'gate_l3_beta',
+          label: 'Beta Gate',
+          open: false,
+          timed: false,
+          remaining: 0,
+          duration: 0,
+        },
+        gate_l3_vault: {
+          id: 'gate_l3_vault',
+          label: 'Grand Vault',
+          open: false,
+          timed: true,
+          remaining: 0,
+          duration: 13.0,
+        },
+      },
+      switches: [
+        {
+          id: 'sw_l3_alpha',
+          label: 'Seal α',
+          radius: 282,
+          angle: 2.45,
+          r: 20,
+          gateId: 'gate_l3_alpha',
+          timed: false,
+          active: false,
+          flash: 0,
+        },
+        {
+          id: 'sw_l3_beta',
+          label: 'Seal β',
+          radius: 198,
+          angle: -0.78,
+          r: 20,
+          gateId: 'gate_l3_beta',
+          timed: false,
+          active: false,
+          flash: 0,
+        },
+        {
+          id: 'sw_l3_vault',
+          label: 'Vault τ',
+          radius: 122,
+          angle: 1.57,
+          r: 19,
+          gateId: 'gate_l3_vault',
+          timed: true,
+          duration: 13.0,
+          active: false,
+          flash: 0,
+        },
+      ],
+      obstacles: [
+        { kind: 'orbit', orbitRadius: 295, angle: 0.0, speed: 0.9, r: 14, hazard: false },
+        { kind: 'orbit', orbitRadius: 212, angle: 2.0, speed: -1.05, r: 13, hazard: true },
+        { kind: 'oscillate', orbitRadius: 132, minAngle: -2.6, maxAngle: -0.5, phase: 0, speed: 1.55, r: 12, hazard: true },
+        { kind: 'orbit', orbitRadius: 56, angle: 3.1, speed: 1.45, r: 10, hazard: false },
+      ],
+      bumpers: [
+        { x: 260, y: 260, r: 16, kick: 225, points: 100, flash: 0, cooldown: 0 },
+        { x: -260, y: -260, r: 16, kick: 225, points: 100, flash: 0, cooldown: 0 },
+        { x: -145, y: 145, r: 15, kick: 210, points: 100, flash: 0, cooldown: 0 },
+      ],
+      boosts: [
+        { radius: 360, angle: 0.35, dirOffset: Math.PI / 2, power: 175, r: 23, flash: 0 },
+        { radius: 278, angle: -1.1, dirOffset: Math.PI / 2, power: 170, r: 22, flash: 0 },
+        { radius: 194, angle: 1.2, dirOffset: Math.PI / 2, power: 165, r: 21, flash: 0 },
+        { radius: 118, angle: 0.15, dirOffset: Math.PI / 2, power: 155, r: 20, flash: 0 },
+      ],
+      gems: [
+        { radius: 360, angle: 1.3, collected: false },
+        { radius: 360, angle: -2.4, collected: false },
+        { radius: 278, angle: 0.85, collected: false },
+        { radius: 194, angle: 2.8, collected: false },
+        { radius: 118, angle: -1.9, collected: false },
+        { radius: 56, angle: 0.4, collected: false },
       ],
     },
   ];
