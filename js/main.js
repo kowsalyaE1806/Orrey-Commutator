@@ -64,8 +64,12 @@
   function updateMuteButtons() {
     const label = Audio.muted ? 'Audio: OFF' : 'Audio: ON';
     const hudLabel = Audio.muted ? 'Unmute' : 'Mute';
-    document.getElementById('btn-menu-mute').textContent = label;
-    document.getElementById('btn-hud-mute').textContent = hudLabel;
+    const menuBtn = document.getElementById('btn-menu-mute');
+    const hudBtn = document.getElementById('btn-hud-mute');
+    menuBtn.textContent = label;
+    hudBtn.textContent = hudLabel;
+    menuBtn.setAttribute('aria-pressed', String(Audio.muted));
+    hudBtn.setAttribute('aria-pressed', String(Audio.muted));
   }
 
   function formatTime(sec) {
@@ -460,9 +464,13 @@
           }
         },
         onBumper(bmp) {
+          const prevMult = state.multiplier;
           Audio.playBumper();
           state.comboTimer = 4.0;
           state.multiplier = Math.min(5, state.multiplier + 1);
+          if (state.multiplier > prevMult && Audio.playComboUp) {
+            Audio.playComboUp(state.multiplier);
+          }
           const pts = bmp.points * state.multiplier;
           state.score += pts;
           renderer.spawnParticles(bmp.x, bmp.y, '#ffe29a', 14, 160);
