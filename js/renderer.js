@@ -431,6 +431,7 @@
     drawTargetCore(ctx, state, timeSec) {
       const { target } = state;
       const pulse = 1 + 0.08 * Math.sin(timeSec * 4.5);
+      const allSwitchesOpen = state.switches.length > 0 && state.switches.every((sw) => sw.active);
 
       const glow = ctx.createRadialGradient(target.x, target.y, 4, target.x, target.y, target.r * 1.9);
       const midGlow = state.levelId === 3
@@ -445,6 +446,17 @@
       ctx.beginPath();
       ctx.arc(target.x, target.y, target.r * 1.9, 0, TAU);
       ctx.fill();
+
+      if (allSwitchesOpen) {
+        ctx.save();
+        ctx.translate(target.x, target.y);
+        ctx.strokeStyle = `rgba(255, 226, 154, ${(0.35 + 0.25 * Math.sin(timeSec * 6)).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, target.r * 1.24, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(target.x, target.y);
@@ -719,6 +731,18 @@
         ctx.arc(0, 0, ball.r + 5, 0, TAU);
         ctx.stroke();
         ctx.restore();
+      }
+
+      const speed = Math.hypot(ball.vx, ball.vy);
+      if (ball.launched && speed > 40) {
+        const nx = ball.vx / speed;
+        const ny = ball.vy / speed;
+        ctx.strokeStyle = 'rgba(255, 232, 168, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ball.x + nx * (ball.r + 2), ball.y + ny * (ball.r + 2));
+        ctx.lineTo(ball.x + nx * (ball.r + 10), ball.y + ny * (ball.r + 10));
+        ctx.stroke();
       }
 
       const grad = ctx.createRadialGradient(
