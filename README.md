@@ -5,7 +5,7 @@
 Inspired by an astronomical clockwork orrery, you rotate concentric brass planetary rings, trip mechanical and timed commutator switches, dodge moving gear barriers, and channel a charged plasma energy ball through interconnected orbital paths into the central Solar Core target.
 
 - **Repository:** https://github.com/kowsalyaE1806/Orrey-Commutator
-- **Expected GitHub Pages URL:** https://kowsalyae1806.github.io/Orrey-Commutator/ *(requires repository owner to enable GitHub Pages with Source set to **GitHub Actions** in Settings → Pages)*
+- **GitHub Pages Deployment:** Static-ready for `main` / `/ (root)` at `https://kowsalyae1806.github.io/Orrey-Commutator/` (enabled by repository owner under **Settings → Pages → Deploy from a branch**)
 
 ## Features
 
@@ -36,7 +36,7 @@ Inspired by an astronomical clockwork orrery, you rotate concentric brass planet
 Orrey-Commutator/
 ├── .github/
 │   └── workflows/
-│       └── pages.yml
+│       └── verify.yml
 ├── .gitignore
 ├── .nojekyll
 ├── CHANGELOG.md
