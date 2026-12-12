@@ -1,0 +1,10 @@
+{
+  "name": "orrery-commutator",
+  "version": "1.0.0",
+  "description": "Steampunk-space 2D mechanical sports puzzle game built with HTML5, CSS3, and JavaScript",
+  "private": true,
+  "scripts": {
+    "test": "node tests/verify.js"
+  },
+  "license": "MIT"
+}
