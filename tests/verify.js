@@ -1,6 +1,6 @@
 /**
  * Automated verification suite for Orrery Commutator.
- * Run with: node tests/verify.js
+ * Run with: node tests/verify.js (or npm test)
  */
 'use strict';
 
@@ -14,6 +14,10 @@ const jsFiles = ['audio.js', 'storage.js', 'physics.js', 'levels.js', 'renderer.
 const requiredFiles = [
   '.gitignore',
   '.nojekyll',
+  '.github/workflows/pages.yml',
+  'CHANGELOG.md',
+  'LICENSE',
+  'package.json',
   'index.html',
   'README.md',
   'assets/favicon.svg',
@@ -28,7 +32,7 @@ for (const rel of requiredFiles) {
     throw new Error(`Missing required file: ${full}`);
   }
 }
-console.log('1/5 All required project files and assets verified.');
+console.log('1/5 All required project files, workflows, and assets verified.');
 
 for (const f of jsFiles) {
   const code = fs.readFileSync(path.join(root, 'js', f), 'utf8');
@@ -138,6 +142,12 @@ for (const lvl of OrreryLevels.LEVELS) {
 }
 console.log('4/5 Simulated physics walkthrough passed for all 3 levels.');
 
+const pulseState = OrreryLevels.createLevelState(1);
+pulseState.ball.launched = true;
+if (!OrreryPhysics.applyKineticPulse(pulseState) || OrreryPhysics.applyKineticPulse(pulseState)) {
+  throw new Error('Kinetic pulse cooldown guard check failed.');
+}
+
 const l2 = OrreryLevels.createLevelState(2);
 l2.ball.launched = true;
 l2.gates.gate_l2_timed.open = true;
@@ -154,7 +164,8 @@ if (!closedFired || l2.gates.gate_l2_timed.open || l2.switches[0].active) {
 }
 
 const saved = OrreryStorage.recordLevelResult(1, 'Orbital Training', 2400, 35, 42);
-if (saved.medal !== 'GOLD' || saved.records.levels[1].bestScore !== 2400) {
-  throw new Error('Storage persistence check failed.');
+const stats = OrreryStorage.getSummaryStats();
+if (saved.medal !== 'GOLD' || saved.records.levels[1].bestScore !== 2400 || stats.goldCount !== 1 || stats.totalBestScore !== 2400) {
+  throw new Error('Storage persistence or summary stats check failed.');
 }
-console.log('5/5 Timed gate expiration and scoreboard storage verified.');
+console.log('5/5 Pulse cooldown, timed gate expiration, and storage summary verified.');
