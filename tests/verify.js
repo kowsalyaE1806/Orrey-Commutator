@@ -14,7 +14,7 @@ const jsFiles = ['audio.js', 'storage.js', 'physics.js', 'levels.js', 'renderer.
 const requiredFiles = [
   '.gitignore',
   '.nojekyll',
-  '.github/workflows/pages.yml',
+  '.github/workflows/verify.yml',
   'CHANGELOG.md',
   'LICENSE',
   'package.json',
