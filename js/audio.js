@@ -20,6 +20,10 @@
       this.lastBounceAt = 0;
     }
 
+    /**
+     * Lazily initialize or resume the Web Audio API context.
+     * @returns {boolean}
+     */
     init() {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
@@ -104,6 +108,16 @@
       this.init();
       this.playTone(520, 0.14, 'sine', 0.28, 780);
       this.playTone(780, 0.16, 'triangle', 0.16, 1040);
+    }
+
+    /**
+     * Play a subtle ascending harmonic chime when combo multiplier rises.
+     * @param {number} multiplier
+     */
+    playComboUp(multiplier = 2) {
+      if (!this.ctx || this.muted) return;
+      const base = 520 + Math.min(5, Math.max(1, multiplier)) * 110;
+      this.playTone(base, 0.12, 'sine', 0.15, base * 1.25);
     }
 
     playCollectGem() {
