@@ -19,6 +19,10 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  /**
+   * Load persisted level records and recent run history from localStorage.
+   * @returns {{ levels: Object, history: Array }}
+   */
   function loadRecords() {
     try {
       const raw = global.localStorage ? global.localStorage.getItem(STORAGE_KEY) : null;
@@ -63,12 +67,29 @@
     return 0;
   }
 
+  /**
+   * Compute earned medal tier for a completed level run.
+   * @param {number} levelId
+   * @param {number} score
+   * @param {number} elapsedSec
+   * @param {number} parTime
+   * @returns {'GOLD'|'SILVER'|'BRONZE'}
+   */
   function computeMedal(levelId, score, elapsedSec, parTime) {
     if (elapsedSec <= parTime && score >= 1800 + levelId * 300) return 'GOLD';
     if (elapsedSec <= parTime * 1.45 && score >= 1300 + levelId * 200) return 'SILVER';
     return 'BRONZE';
   }
 
+  /**
+   * Persist a completed level run and update best score, time, and medal.
+   * @param {number} levelId
+   * @param {string} levelName
+   * @param {number} score
+   * @param {number} elapsedSec
+   * @param {number} parTime
+   * @returns {{ medal: string, records: Object }}
+   */
   function recordLevelResult(levelId, levelName, score, elapsedSec, parTime) {
     const data = loadRecords();
     const entry = data.levels[levelId] || { bestScore: 0, bestTime: null, medal: null, completed: false };
@@ -93,6 +114,29 @@
     return { medal, records: data };
   }
 
+  /**
+   * Compute aggregate completion count, combined best score, and gold medal count.
+   * @returns {{ completedCount: number, totalBestScore: number, goldCount: number }}
+   */
+  function getSummaryStats() {
+    const data = loadRecords();
+    let completedCount = 0;
+    let totalBestScore = 0;
+    let goldCount = 0;
+    [1, 2, 3].forEach((id) => {
+      const rec = data.levels[id];
+      if (!rec) return;
+      if (rec.completed) completedCount += 1;
+      totalBestScore += rec.bestScore || 0;
+      if (rec.medal === 'GOLD') goldCount += 1;
+    });
+    return { completedCount, totalBestScore, goldCount };
+  }
+
+  /**
+   * Reset all persisted level records and run history.
+   * @returns {{ levels: Object, history: Array }}
+   */
   function clearRecords() {
     const fresh = safeClone(DEFAULT_DATA);
     saveRecords(fresh);
@@ -103,6 +147,7 @@
     loadRecords,
     recordLevelResult,
     computeMedal,
+    getSummaryStats,
     clearRecords,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
