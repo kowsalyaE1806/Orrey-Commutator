@@ -1,7 +1,7 @@
 /**
- * Procedural Web Audio API synthesizer for Orrery Commutator.
- * Generates steampunk gear clicks, plasma chimes, switch relays,
- * and an ambient clockwork-space music loop with zero external assets.
+ * Procedural Web Audio API synthesizer for G0707 Orrery Commutator.
+ * Generates epicycle commutator flip snaps, DC flow hums, combo chimes,
+ * retrograde jam alarms, and crystal integrity effects with zero external assets.
  */
 (function (global) {
   'use strict';
@@ -16,14 +16,9 @@
       this.musicTimer = null;
       this.musicPlaying = false;
       this.stepIndex = 0;
-      this.lastRatchetAt = 0;
-      this.lastBounceAt = 0;
+      this.lastTickAt = 0;
     }
 
-    /**
-     * Lazily initialize or resume the Web Audio API context.
-     * @returns {boolean}
-     */
     init() {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
@@ -40,7 +35,7 @@
       this.masterGain.connect(this.ctx.destination);
 
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.22;
+      this.musicGain.gain.value = 0.2;
       this.musicGain.connect(this.masterGain);
 
       this.sfxGain = this.ctx.createGain();
@@ -72,7 +67,7 @@
         osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
       }
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
@@ -86,73 +81,32 @@
       this.playTone(620, 0.06, 'triangle', 0.18, 420);
     }
 
-    playGearTick() {
-      if (!this.ctx || this.muted) return;
-      const now = performance.now();
-      if (now - this.lastRatchetAt < 85) return;
-      this.lastRatchetAt = now;
-      this.playTone(170, 0.045, 'square', 0.08, 95);
-    }
-
-    playBounce(intensity = 0.6) {
-      if (!this.ctx || this.muted) return;
-      const now = performance.now();
-      if (now - this.lastBounceAt < 45) return;
-      this.lastBounceAt = now;
-      const vol = Math.min(0.32, Math.max(0.05, intensity * 0.24));
-      const base = 280 + Math.min(260, intensity * 180);
-      this.playTone(base, 0.09, 'triangle', vol, base * 0.68);
-    }
-
-    playBumper() {
+    playFlip(isPerfect = false) {
       this.init();
-      this.playTone(520, 0.14, 'sine', 0.28, 780);
-      this.playTone(780, 0.16, 'triangle', 0.16, 1040);
+      this.playTone(320, 0.07, 'square', 0.18, 520);
+      if (isPerfect) {
+        setTimeout(() => this.playTone(880, 0.16, 'sine', 0.22, 1175), 35);
+      }
     }
 
-    /**
-     * Play a subtle ascending harmonic chime when combo multiplier rises.
-     * @param {number} multiplier
-     */
     playComboUp(multiplier = 2) {
       if (!this.ctx || this.muted) return;
       const base = 520 + Math.min(5, Math.max(1, multiplier)) * 110;
       this.playTone(base, 0.12, 'sine', 0.15, base * 1.25);
     }
 
-    playCollectGem() {
-      this.init();
-      this.playTone(740, 0.1, 'sine', 0.22, 987);
-      setTimeout(() => this.playTone(1174, 0.16, 'sine', 0.2, 1480), 55);
-    }
-
-    playSwitch(isTimed = false) {
-      this.init();
-      this.playTone(330, 0.08, 'square', 0.18, 220);
-      setTimeout(() => this.playTone(isTimed ? 660 : 587, 0.18, 'triangle', 0.24, isTimed ? 880 : 784), 45);
-    }
-
-    playLaunch() {
-      this.init();
-      this.playTone(180, 0.24, 'sawtooth', 0.2, 540);
-      this.playTone(360, 0.28, 'sine', 0.22, 820);
-    }
-
-    playPulse() {
-      this.init();
-      this.playTone(420, 0.22, 'sine', 0.24, 160);
-      this.playTone(630, 0.18, 'triangle', 0.16, 940);
-    }
-
-    playBoost() {
+    playSpark() {
       if (!this.ctx || this.muted) return;
-      this.playTone(340, 0.18, 'sine', 0.18, 680);
+      const now = performance.now();
+      if (now - this.lastTickAt < 220) return;
+      this.lastTickAt = now;
+      this.playTone(210, 0.1, 'sawtooth', 0.12, 90);
     }
 
-    playHazard() {
+    playRetrogradeHit() {
       this.init();
-      this.playTone(190, 0.25, 'sawtooth', 0.28, 72);
-      setTimeout(() => this.playTone(130, 0.25, 'square', 0.2, 55), 80);
+      this.playTone(175, 0.24, 'sawtooth', 0.28, 65);
+      setTimeout(() => this.playTone(125, 0.24, 'square', 0.2, 52), 75);
     }
 
     playTimerWarning() {
@@ -160,9 +114,9 @@
       this.playTone(880, 0.06, 'sine', 0.12, 840);
     }
 
-    playVictory(isChampionship = false) {
+    playVictory(isFinale = false) {
       this.init();
-      const notes = isChampionship
+      const notes = isFinale
         ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
         : [440, 554.37, 659.25, 880];
       notes.forEach((n, idx) => {

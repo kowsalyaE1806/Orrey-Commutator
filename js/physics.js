@@ -1,7 +1,8 @@
 /**
- * 2D Orbital Physics & Collision Engine for Orrery Commutator.
- * Supports sub-stepped ball dynamics, concentric rotating arc rings with gates,
- * rounded brass end-caps, orbiting gear barriers, switches, bumpers, boost pads, and target detection.
+ * Physics & Commutator Network Engine for G0707 Orrery Commutator.
+ * Simulates spinning split-ring DC rotors, epicycle-arm flip polarity matching,
+ * cycling retrograde planetary arms with sprite collision windows,
+ * and fragile crystal payload balance on a tilting brass beam.
  */
 (function (global) {
   'use strict';
@@ -9,7 +10,7 @@
   const TAU = Math.PI * 2;
 
   /**
-   * Normalize an angle in radians into the canonical [0, 2π) range.
+   * Normalize angle in radians to [0, 2π).
    * @param {number} a
    * @returns {number}
    */
@@ -20,24 +21,7 @@
   }
 
   /**
-   * Check whether a given angle lies inside a possibly wrap-around circular arc [start, end].
-   * @param {number} angle
-   * @param {number} start
-   * @param {number} end
-   * @returns {boolean}
-   */
-  function isAngleInArc(angle, start, end) {
-    const a = normAngle(angle);
-    const s = normAngle(start);
-    const e = normAngle(end);
-    if (s <= e) {
-      return a >= s && a <= e;
-    }
-    return a >= s || a <= e;
-  }
-
-  /**
-   * Clamp a numeric value within [min, max].
+   * Clamp a numeric value to [min, max].
    * @param {number} val
    * @param {number} min
    * @param {number} max
@@ -47,377 +31,230 @@
     return Math.max(min, Math.min(max, val));
   }
 
-  function resolveCircleBounce(ball, cx, cy, cr, restitution = 0.84) {
-    const dx = ball.x - cx;
-    const dy = ball.y - cy;
-    const dist = Math.hypot(dx, dy);
-    const minDist = ball.r + cr;
-    if (dist >= minDist || dist === 0) return null;
-
-    const nx = dx / dist;
-    const ny = dy / dist;
-    const overlap = minDist - dist;
-    ball.x += nx * overlap;
-    ball.y += ny * overlap;
-
-    const vn = ball.vx * nx + ball.vy * ny;
-    if (vn < 0) {
-      ball.vx -= (1 + restitution) * vn * nx;
-      ball.vy -= (1 + restitution) * vn * ny;
-      return Math.abs(vn);
-    }
-    return 0;
-  }
-
-  function getGapState(gap, gates) {
-    if (!gap.gateId) return true;
-    const gate = gates[gap.gateId];
-    return gate ? !!gate.open : false;
-  }
-
-  function getObstacleWorldPos(obs) {
-    if (obs.kind === 'orbit') {
-      return {
-        x: Math.cos(obs.angle) * obs.orbitRadius,
-        y: Math.sin(obs.angle) * obs.orbitRadius,
-      };
-    }
-    if (obs.kind === 'oscillate') {
-      const t = 0.5 + 0.5 * Math.sin(obs.phase);
-      const a = obs.minAngle + (obs.maxAngle - obs.minAngle) * t;
-      return {
-        x: Math.cos(a) * obs.orbitRadius,
-        y: Math.sin(a) * obs.orbitRadius,
-      };
-    }
-    return { x: obs.x, y: obs.y };
-  }
-
-  function getSwitchWorldPos(sw, rings) {
-    if (sw.ringId) {
-      const ring = rings.find((r) => r.id === sw.ringId);
-      const ang = (ring ? ring.angle : 0) + sw.localAngle;
-      return {
-        x: Math.cos(ang) * sw.radius,
-        y: Math.sin(ang) * sw.radius,
-      };
-    }
+  /**
+   * Compute the rotor's natural brush polarity (+1 or -1) and whether it is in the split-ring transition gap.
+   * @param {Object} rotor
+   * @returns {{ polarity: number, inTransition: boolean, cosVal: number }}
+   */
+  function getRotorPolarityInfo(rotor) {
+    const cosVal = Math.cos(rotor.angle);
     return {
-      x: Math.cos(sw.angle) * sw.radius,
-      y: Math.sin(sw.angle) * sw.radius,
+      polarity: cosVal >= 0 ? 1 : -1,
+      inTransition: Math.abs(cosVal) < 0.24,
+      cosVal,
     };
   }
 
-  function getGemWorldPos(gem, rings) {
-    if (gem.ringId) {
-      const ring = rings.find((r) => r.id === gem.ringId);
-      const ang = (ring ? ring.angle : 0) + gem.localAngle;
-      return {
-        x: Math.cos(ang) * gem.radius,
-        y: Math.sin(ang) * gem.radius,
-      };
-    }
-    return {
-      x: Math.cos(gem.angle) * gem.radius,
-      y: Math.sin(gem.angle) * gem.radius,
-    };
+  /**
+   * Compute world position and brush-block state of a retrograde planetary arm.
+   * @param {Object} arm
+   * @param {Array} rotors
+   * @returns {{ x: number, y: number, blockingBrush: boolean }}
+   */
+  function getRetrogradeArmState(arm, rotors) {
+    const rotor = rotors[arm.rotorIndex] || rotors[0];
+    const x = rotor.x + Math.cos(arm.angle) * arm.orbitRadius;
+    const y = rotor.y + Math.sin(arm.angle) * arm.orbitRadius;
+    // Brush contacts sit at horizontal axis (0 and PI); arm blocks flips when sweeping near 0 or PI
+    const blockingBrush = Math.abs(Math.sin(arm.angle)) < Math.sin(arm.dangerHalfArc || 0.38);
+    return { x, y, blockingBrush };
   }
 
-  function stepPhysics(state, dt, callbacks = {}) {
-    const { ball, rings, gates, obstacles, switches, bumpers, boosts, gems, target } = state;
+  /**
+   * Check whether a rotor's brush zone is currently obstructed by a cycling retrograde planetary arm.
+   * @param {Object} state
+   * @param {number} rotorIndex
+   * @returns {Object|null}
+   */
+  function getBlockingRetrogradeArm(state, rotorIndex) {
+    for (let i = 0; i < state.retrogradeArms.length; i++) {
+      const arm = state.retrogradeArms[i];
+      if (arm.rotorIndex !== rotorIndex) continue;
+      const info = getRetrogradeArmState(arm, state.rotors);
+      if (info.blockingBrush) return arm;
+    }
+    return null;
+  }
 
-    Object.keys(gates).forEach((gateId) => {
-      const gate = gates[gateId];
-      if (gate.timed && gate.open) {
-        gate.remaining -= dt;
-        if (gate.remaining <= 0) {
-          gate.remaining = 0;
-          gate.open = false;
-          switches.forEach((sw) => {
-            if (sw.gateId === gateId && sw.timed) {
-              sw.active = false;
+  /**
+   * Flip the epicycle commutator arm polarity on the given rotor index.
+   * Detects retrograde arm collisions and perfect transition timing.
+   * @param {Object} state
+   * @param {number} rotorIndex
+   * @param {Object} callbacks
+   * @returns {boolean}
+   */
+  function flipEpicycleArm(state, rotorIndex, callbacks = {}) {
+    const rotor = state.rotors[rotorIndex];
+    if (!rotor) return false;
+
+    const blockingArm = getBlockingRetrogradeArm(state, rotorIndex);
+    if (blockingArm) {
+      blockingArm.hitFlash = 1.0;
+      const armPos = getRetrogradeArmState(blockingArm, state.rotors);
+      if (state.invuln <= 0) {
+        state.invuln = 1.15;
+        state.integrity = Math.max(0, state.integrity - 1);
+        state.multiplier = 1;
+        // Retrograde collision jolts the tilting beam
+        const joltDir = rotorIndex === 0 ? -1 : 1;
+        state.crystal.vel += joltDir * 95;
+        state.beam.angle = clamp(state.beam.angle + joltDir * 0.08, -state.beam.maxAngle, state.beam.maxAngle);
+        if (callbacks.onRetrogradeCollision) {
+          callbacks.onRetrogradeCollision(armPos.x, armPos.y, state.integrity);
+        }
+        if (state.integrity <= 0 && callbacks.onCrystalShattered) {
+          state.crystal.shattered = true;
+          callbacks.onCrystalShattered('Retrograde planetary arm impact shattered the crystal payload!');
+        }
+      }
+      return false;
+    }
+
+    rotor.armPolarity = rotor.armPolarity === 1 ? -1 : 1;
+    rotor.flipFlash = 1.0;
+    state.totalFlips += 1;
+
+    const info = getRotorPolarityInfo(rotor);
+    const nowAligned = rotor.armPolarity === info.polarity;
+    const isPerfect = nowAligned && Math.abs(info.cosVal) < 0.48;
+
+    if (isPerfect) {
+      state.perfectFlips += 1;
+      state.comboTimer = 5.0;
+      const prevMult = state.multiplier;
+      state.multiplier = Math.min(5, state.multiplier + 1);
+      const pts = 150 * state.multiplier;
+      state.score += pts;
+      if (callbacks.onFlip) callbacks.onFlip(rotor, true, pts, state.multiplier > prevMult);
+    } else if (nowAligned) {
+      state.score += 50;
+      if (callbacks.onFlip) callbacks.onFlip(rotor, false, 50, false);
+    } else {
+      if (callbacks.onFlip) callbacks.onFlip(rotor, false, 0, false);
+    }
+    return true;
+  }
+
+  /**
+   * Advance one simulation frame (sub-stepped for smooth crystal beam dynamics).
+   * @param {Object} state
+   * @param {number} dt
+   * @param {Object} callbacks
+   */
+  function stepSimulation(state, dt, callbacks = {}) {
+    if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
+    if (state.comboTimer > 0) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) state.multiplier = 1;
+    }
+
+    // Rotate DC rotors & retrograde planetary arms
+    state.rotors.forEach((rotor) => {
+      rotor.angle = normAngle(rotor.angle + rotor.omega * dt);
+      if (rotor.flipFlash > 0) rotor.flipFlash = Math.max(0, rotor.flipFlash - dt * 3.0);
+    });
+
+    state.retrogradeArms.forEach((arm) => {
+      arm.angle = normAngle(arm.angle + arm.omega * dt);
+      if (arm.hitFlash > 0) arm.hitFlash = Math.max(0, arm.hitFlash - dt * 2.5);
+    });
+
+    // Evaluate DC polarity alignment across all rotors
+    let alignedCount = 0;
+    let anyShorted = false;
+    state.rotors.forEach((rotor) => {
+      const info = getRotorPolarityInfo(rotor);
+      const aligned = rotor.armPolarity === info.polarity;
+      rotor.dcFlowing = aligned;
+      if (aligned) {
+        alignedCount += 1;
+        rotor.mismatchTime = 0;
+      } else {
+        if (!info.inTransition) {
+          anyShorted = true;
+          rotor.mismatchTime += dt;
+          if (rotor.mismatchTime > 2.4 && state.invuln <= 0) {
+            rotor.mismatchTime = 0.6;
+            state.invuln = 1.1;
+            state.integrity = Math.max(0, state.integrity - 1);
+            state.multiplier = 1;
+            if (callbacks.onShortCircuit) callbacks.onShortCircuit(rotor.x, rotor.y);
+            if (state.integrity <= 0 && callbacks.onCrystalShattered) {
+              state.crystal.shattered = true;
+              callbacks.onCrystalShattered('DC polarity short-circuit shattered the fragile crystal payload!');
+              return;
             }
-          });
-          if (callbacks.onGateClose) callbacks.onGateClose(gate);
+          }
         }
       }
     });
 
-    obstacles.forEach((obs) => {
-      if (obs.kind === 'orbit') {
-        obs.angle = normAngle(obs.angle + obs.speed * dt);
-      } else if (obs.kind === 'oscillate') {
-        obs.phase += obs.speed * dt;
-      }
-    });
+    if (state.crystal.shattered) return;
 
-    if (ball.invuln > 0) ball.invuln = Math.max(0, ball.invuln - dt);
-    if (state.pulseCooldown > 0) state.pulseCooldown = Math.max(0, state.pulseCooldown - dt);
-    if (state.boostCooldown > 0) state.boostCooldown = Math.max(0, state.boostCooldown - dt);
+    const flowRatio = state.rotors.length ? alignedCount / state.rotors.length : 0;
+    state.dcAmps = Math.round(flowRatio * 120);
 
-    if (!ball.launched) {
-      const launchAngle = state.launcher.angle;
-      const launchR = state.launcher.radius;
-      ball.x = Math.cos(launchAngle) * launchR;
-      ball.y = Math.sin(launchAngle) * launchR;
-      ball.vx = 0;
-      ball.vy = 0;
-      return;
-    }
-
-    const SUBSTEPS = 6;
+    // Update tilting beam & crystal payload physics (4 substeps)
+    const SUBSTEPS = 4;
     const subDt = dt / SUBSTEPS;
+    const { beam, crystal } = state;
 
     for (let s = 0; s < SUBSTEPS; s++) {
-      const dist = Math.hypot(ball.x, ball.y);
-      if (dist > 1e-4) {
-        let grav = state.gravity || 175;
-        const innerMostR = rings.length ? rings[rings.length - 1].radius - 10 : 120;
-        if (dist < innerMostR) {
-          grav += 170;
-          const rx = ball.x / dist;
-          const ry = ball.y / dist;
-          const tx = -ry;
-          const ty = rx;
-          const vt = ball.vx * tx + ball.vy * ty;
-          const spiralDamp = Math.pow(0.976, subDt * 60);
-          ball.vx -= tx * vt * (1 - spiralDamp);
-          ball.vy -= ty * vt * (1 - spiralDamp);
+      // Player tilt input + subtle oscillatory orrery rotor torque drift
+      const rotorDrift = Math.sin(state.elapsedTime * 1.45 + (state.rotors[0]?.angle || 0)) * state.beamTorqueDrift;
+      const shortJitter = anyShorted ? Math.sin(state.elapsedTime * 14) * 0.28 : 0;
+      const tiltSpeed = 1.35;
+
+      beam.angle = clamp(
+        beam.angle + (beam.tiltInput * tiltSpeed + rotorDrift + shortJitter) * subDt,
+        -beam.maxAngle,
+        beam.maxAngle
+      );
+
+      // Crystal sliding along tilted beam
+      const accel = state.beamGravity * Math.sin(beam.angle);
+      crystal.vel += accel * subDt;
+      crystal.vel *= Math.pow(state.beamFriction, subDt * 60);
+      crystal.pos += crystal.vel * subDt;
+
+      // Check beam edge fall-off
+      if (Math.abs(crystal.pos) > state.beamHalfLen - crystal.r * 0.35) {
+        crystal.shattered = true;
+        if (callbacks.onCrystalFall) {
+          callbacks.onCrystalFall('The fragile crystal payload slid off the tilting beam!');
         }
-        ball.vx += (-ball.x / dist) * grav * subDt;
-        ball.vy += (-ball.y / dist) * grav * subDt;
-      }
-
-      const damping = Math.pow(0.989, subDt * 60);
-      ball.vx *= damping;
-      ball.vy *= damping;
-
-      const speed = Math.hypot(ball.vx, ball.vy);
-      const maxSpeed = 460;
-      if (speed > maxSpeed) {
-        ball.vx = (ball.vx / speed) * maxSpeed;
-        ball.vy = (ball.vy / speed) * maxSpeed;
-      }
-
-      ball.x += ball.vx * subDt;
-      ball.y += ball.vy * subDt;
-
-      const curDist = Math.hypot(ball.x, ball.y);
-      const maxArenaR = state.arenaRadius - ball.r;
-      if (curDist > maxArenaR && curDist > 0) {
-        const nx = ball.x / curDist;
-        const ny = ball.y / curDist;
-        ball.x = nx * maxArenaR;
-        ball.y = ny * maxArenaR;
-        const vn = ball.vx * nx + ball.vy * ny;
-        if (vn > 0) {
-          ball.vx -= 1.82 * vn * nx;
-          ball.vy -= 1.82 * vn * ny;
-          if (callbacks.onBounce && Math.abs(vn) > 30) {
-            callbacks.onBounce(Math.abs(vn) / 300, ball.x, ball.y);
-          }
-        }
-      }
-
-      for (let i = 0; i < rings.length; i++) {
-        const ring = rings[i];
-        const rDist = Math.hypot(ball.x, ball.y);
-        const wallHalf = ring.wallHalf || 7;
-        if (rDist + ball.r <= ring.radius - wallHalf || rDist - ball.r >= ring.radius + wallHalf) {
-          continue;
-        }
-        if (rDist < 1e-4) continue;
-
-        const worldAngle = normAngle(Math.atan2(ball.y, ball.x));
-        const localAngle = normAngle(worldAngle - ring.angle);
-
-        let inOpenGap = false;
-        for (let g = 0; g < ring.gaps.length; g++) {
-          const gap = ring.gaps[g];
-          if (getGapState(gap, gates) && isAngleInArc(localAngle, gap.start, gap.end)) {
-            inOpenGap = true;
-            break;
-          }
-        }
-
-        if (!inOpenGap) {
-          const sign = rDist >= ring.radius ? 1 : -1;
-          const nx = (ball.x / rDist) * sign;
-          const ny = (ball.y / rDist) * sign;
-          const targetR = ring.radius + sign * (wallHalf + ball.r);
-          ball.x = (ball.x / rDist) * targetR;
-          ball.y = (ball.y / rDist) * targetR;
-
-          const tx = -ball.y / rDist;
-          const ty = ball.x / rDist;
-          const ringTangentialV = (ring.angularVel || 0) * ring.radius;
-
-          const vn = ball.vx * nx + ball.vy * ny;
-          if (vn < 0) {
-            const impact = Math.abs(vn);
-            ball.vx -= (1 + 0.78) * vn * nx;
-            ball.vy -= (1 + 0.78) * vn * ny;
-            ball.vx += tx * ringTangentialV * 0.24;
-            ball.vy += ty * ringTangentialV * 0.24;
-            if (callbacks.onBounce && impact > 26) {
-              callbacks.onBounce(impact / 320, ball.x, ball.y);
-            }
-          } else if (Math.abs(ringTangentialV) > 1) {
-            ball.vx += tx * ringTangentialV * 0.035;
-            ball.vy += ty * ringTangentialV * 0.035;
-          }
-
-          const postDist = Math.hypot(ball.x, ball.y);
-          if (postDist > maxArenaR && postDist > 0) {
-            ball.x = (ball.x / postDist) * maxArenaR;
-            ball.y = (ball.y / postDist) * maxArenaR;
-          }
-        } else {
-          for (let g = 0; g < ring.gaps.length; g++) {
-            const gap = ring.gaps[g];
-            if (!getGapState(gap, gates)) continue;
-            const edgeAngles = [gap.start + ring.angle, gap.end + ring.angle];
-            for (let e = 0; e < edgeAngles.length; e++) {
-              const ex = Math.cos(edgeAngles[e]) * ring.radius;
-              const ey = Math.sin(edgeAngles[e]) * ring.radius;
-              const hit = resolveCircleBounce(ball, ex, ey, wallHalf, 0.82);
-              if (hit && hit > 30 && callbacks.onBounce) {
-                callbacks.onBounce(hit / 320, ex, ey);
-              }
-            }
-          }
-        }
-      }
-
-      for (let b = 0; b < bumpers.length; b++) {
-        const bmp = bumpers[b];
-        const dx = ball.x - bmp.x;
-        const dy = ball.y - bmp.y;
-        const distB = Math.hypot(dx, dy);
-        if (distB < ball.r + bmp.r && distB > 1e-4) {
-          const nx = dx / distB;
-          const ny = dy / distB;
-          ball.x = bmp.x + nx * (ball.r + bmp.r + 0.5);
-          ball.y = bmp.y + ny * (ball.r + bmp.r + 0.5);
-          const kick = bmp.kick || 295;
-          ball.vx = nx * kick;
-          ball.vy = ny * kick;
-          if (!bmp.cooldown || bmp.cooldown <= 0) {
-            bmp.cooldown = 0.22;
-            bmp.flash = 1.0;
-            if (callbacks.onBumper) callbacks.onBumper(bmp);
-          }
-        }
-      }
-
-      for (let o = 0; o < obstacles.length; o++) {
-        const obs = obstacles[o];
-        const pos = getObstacleWorldPos(obs);
-        const hit = resolveCircleBounce(ball, pos.x, pos.y, obs.r, obs.hazard ? 0.95 : 0.86);
-        if (hit !== null) {
-          if (obs.hazard) {
-            if (ball.invuln <= 0) {
-              ball.invuln = 1.0;
-              if (callbacks.onHazard) callbacks.onHazard(pos.x, pos.y);
-            }
-          } else if (hit > 28 && callbacks.onBounce) {
-            callbacks.onBounce(hit / 300, pos.x, pos.y);
-          }
-        }
-      }
-
-      if (state.boostCooldown <= 0) {
-        for (let p = 0; p < boosts.length; p++) {
-          const pad = boosts[p];
-          const px = Math.cos(pad.angle) * pad.radius;
-          const py = Math.sin(pad.angle) * pad.radius;
-          if (Math.hypot(ball.x - px, ball.y - py) < ball.r + (pad.r || 22)) {
-            const dirAngle = pad.angle + (pad.dirOffset != null ? pad.dirOffset : Math.PI / 2);
-            const boostSpeed = pad.power || 240;
-            ball.vx += Math.cos(dirAngle) * boostSpeed * 0.72;
-            ball.vy += Math.sin(dirAngle) * boostSpeed * 0.72;
-            state.boostCooldown = 0.38;
-            pad.flash = 1.0;
-            if (callbacks.onBoost) callbacks.onBoost(px, py);
-            break;
-          }
-        }
-      }
-
-      for (let w = 0; w < switches.length; w++) {
-        const sw = switches[w];
-        const pos = getSwitchWorldPos(sw, rings);
-        if (Math.hypot(ball.x - pos.x, ball.y - pos.y) < ball.r + (sw.r || 18)) {
-          if (!sw.active) {
-            sw.active = true;
-            sw.flash = 1.0;
-            if (callbacks.onSwitch) callbacks.onSwitch(sw, pos.x, pos.y);
-          } else if (sw.timed && gates[sw.gateId] && gates[sw.gateId].remaining < sw.duration * 0.8) {
-            gates[sw.gateId].remaining = sw.duration;
-            sw.flash = 1.0;
-            if (callbacks.onSwitchRefresh) callbacks.onSwitchRefresh(sw, pos.x, pos.y);
-          }
-        }
-      }
-
-      for (let k = 0; k < gems.length; k++) {
-        const gem = gems[k];
-        if (gem.collected) continue;
-        const pos = getGemWorldPos(gem, rings);
-        if (Math.hypot(ball.x - pos.x, ball.y - pos.y) < ball.r + 14) {
-          gem.collected = true;
-          if (callbacks.onGem) callbacks.onGem(gem, pos.x, pos.y);
-        }
-      }
-
-      const tDist = Math.hypot(ball.x - target.x, ball.y - target.y);
-      if (tDist < target.r + ball.r * 0.35) {
-        if (!target.locked) {
-          if (callbacks.onTargetReached) callbacks.onTargetReached();
-          return;
-        }
+        return;
       }
     }
 
-    bumpers.forEach((b) => {
-      if (b.cooldown > 0) b.cooldown = Math.max(0, b.cooldown - dt);
-      if (b.flash > 0) b.flash = Math.max(0, b.flash - dt * 3);
-    });
-    boosts.forEach((p) => {
-      if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 2.5);
-    });
-    switches.forEach((sw) => {
-      if (sw.flash > 0) sw.flash = Math.max(0, sw.flash - dt * 2.2);
-    });
-  }
+    crystal.centered = Math.abs(crystal.pos) <= state.centerZoneHalf;
 
-  function applyKineticPulse(state) {
-    const { ball } = state;
-    if (!ball.launched || state.pulseCooldown > 0) return false;
-    const dist = Math.hypot(ball.x, ball.y);
-    if (dist < 1e-4) return false;
-    const rx = ball.x / dist;
-    const ry = ball.y / dist;
-    const tx = -ry;
-    const ty = rx;
-    const curSpin = ball.vx * tx + ball.vy * ty;
-    const spinDir = curSpin >= -10 ? 1 : -1;
-    ball.vx += tx * spinDir * 145 - rx * 45;
-    ball.vy += ty * spinDir * 145 - ry * 45;
-    state.pulseCooldown = 1.25;
-    return true;
+    // Charge DC Capacitor when DC is flowing
+    if (flowRatio > 0 && !anyShorted) {
+      const centerBoost = crystal.centered ? state.centerBonusMultiplier : 0.72;
+      const gain = state.chargeRate * flowRatio * centerBoost * dt;
+      state.dcCharge = Math.min(state.targetCharge, state.dcCharge + gain);
+      state.score += gain * 12 * state.multiplier;
+    } else if (anyShorted) {
+      state.dcCharge = Math.max(0, state.dcCharge - 2.4 * dt);
+      if (callbacks.onSpark) callbacks.onSpark();
+    }
+
+    if (state.dcCharge >= state.targetCharge) {
+      state.dcCharge = state.targetCharge;
+      if (callbacks.onLevelWon) callbacks.onLevelWon();
+    }
   }
 
   global.OrreryPhysics = {
     TAU,
     normAngle,
-    isAngleInArc,
     clamp,
-    getObstacleWorldPos,
-    getSwitchWorldPos,
-    getGemWorldPos,
-    getGapState,
-    stepPhysics,
-    applyKineticPulse,
+    getRotorPolarityInfo,
+    getRetrogradeArmState,
+    getBlockingRetrogradeArm,
+    flipEpicycleArm,
+    stepSimulation,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

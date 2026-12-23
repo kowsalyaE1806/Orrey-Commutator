@@ -1,5 +1,7 @@
 /**
- * Steampunk & Deep-Space 2D Canvas Renderer for Orrery Commutator.
+ * Steampunk & Deep-Space 2D Canvas Renderer for G0707 Orrery Commutator.
+ * Renders spinning split-ring DC rotors, flip-driven epicycle commutator arms,
+ * cycling retrograde planetary arms, live DC plasma conduits, and the tilting crystal payload beam.
  */
 (function (global) {
   'use strict';
@@ -11,11 +13,9 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.logicalSize = 900;
-      this.cx = 450;
-      this.cy = 450;
       this.particles = [];
       this.floatingTexts = [];
-      this.stars = this.createStars(150);
+      this.stars = this.createStars(140);
       this.bgGearAngle = 0;
     }
 
@@ -34,7 +34,7 @@
       return stars;
     }
 
-    spawnParticles(x, y, color, count = 14, speed = 150) {
+    spawnParticles(x, y, color, count = 16, speed = 160) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * TAU;
         const spd = (0.3 + Math.random() * 0.9) * speed;
@@ -91,48 +91,22 @@
       const size = this.logicalSize;
       ctx.clearRect(0, 0, size, size);
 
-      this.drawSpaceBackground(ctx, timeSec, state);
-
-      ctx.save();
-      ctx.translate(this.cx, this.cy);
-
-      this.drawDecorativeClockwork(ctx, state);
-      this.drawArenaOuterFrame(ctx, state);
-      this.drawConduits(ctx, state, timeSec);
-      this.drawBoosts(ctx, state, timeSec);
-      this.drawTargetCore(ctx, state, timeSec);
-      this.drawRings(ctx, state, timeSec);
-      this.drawSwitches(ctx, state, timeSec);
-      this.drawBumpers(ctx, state);
-      this.drawGems(ctx, state, timeSec);
-      this.drawObstacles(ctx, state, timeSec);
-      this.drawLauncher(ctx, state, timeSec);
-      this.drawBall(ctx, state, timeSec);
+      this.drawSpaceBackground(ctx, timeSec);
+      this.drawConduitsAndCapacitor(ctx, state, timeSec);
+      this.drawRotorsAndEpicycleArms(ctx, state, timeSec);
+      this.drawRetrogradeArms(ctx, state, timeSec);
+      this.drawTiltingBeamAndCrystal(ctx, state, timeSec);
       this.drawParticles(ctx);
       this.drawFloatingTexts(ctx);
-
-      ctx.restore();
     }
 
-    drawSpaceBackground(ctx, timeSec, state) {
-      const grad = ctx.createRadialGradient(this.cx, this.cy, 40, this.cx, this.cy, 460);
-      grad.addColorStop(0, '#102447');
-      grad.addColorStop(0.55, '#091328');
-      grad.addColorStop(1, '#040711');
+    drawSpaceBackground(ctx, timeSec) {
+      const grad = ctx.createRadialGradient(450, 420, 40, 450, 420, 520);
+      grad.addColorStop(0, '#12264a');
+      grad.addColorStop(0.55, '#081226');
+      grad.addColorStop(1, '#03060f');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, this.logicalSize, this.logicalSize);
-
-      const neb = ctx.createRadialGradient(this.cx - 120, this.cy - 90, 20, this.cx - 120, this.cy - 90, 260);
-      neb.addColorStop(0, 'rgba(42, 168, 255, 0.09)');
-      neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = neb;
-      ctx.fillRect(0, 0, this.logicalSize, this.logicalSize);
-
-      const neb2 = ctx.createRadialGradient(this.cx + 140, this.cy + 120, 20, this.cx + 140, this.cy + 120, 250);
-      neb2.addColorStop(0, 'rgba(218, 152, 48, 0.08)');
-      neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = neb2;
-      ctx.fillRect(0, 0, this.logicalSize, this.logicalSize);
+      ctx.fillRect(0, 0, 900, 900);
 
       for (let i = 0; i < this.stars.length; i++) {
         const s = this.stars[i];
@@ -143,630 +117,394 @@
         ctx.fill();
       }
 
+      // Subtle decorative astrolabe gear behind the orrery
       ctx.save();
-      ctx.translate(this.cx, this.cy);
-      ctx.strokeStyle = 'rgba(212, 160, 57, 0.07)';
-      ctx.lineWidth = 1;
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * TAU;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 45, Math.sin(a) * 45);
-        ctx.lineTo(Math.cos(a) * state.arenaRadius, Math.sin(a) * state.arenaRadius);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    drawDecorativeClockwork(ctx, state) {
-      ctx.save();
+      ctx.translate(450, 320);
       ctx.rotate(this.bgGearAngle);
-      ctx.strokeStyle = 'rgba(180, 128, 48, 0.12)';
+      ctx.strokeStyle = 'rgba(217, 160, 59, 0.1)';
       ctx.lineWidth = 2;
-      const r = 195;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, TAU);
+      ctx.arc(0, 0, 260, 0, TAU);
       ctx.stroke();
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * TAU;
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * TAU;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (r - 6), Math.sin(a) * (r - 6));
-        ctx.lineTo(Math.cos(a) * (r + 6), Math.sin(a) * (r + 6));
+        ctx.moveTo(Math.cos(a) * 252, Math.sin(a) * 252);
+        ctx.lineTo(Math.cos(a) * 268, Math.sin(a) * 268);
         ctx.stroke();
       }
       ctx.restore();
-
-      state.rings.forEach((ring) => {
-        ctx.strokeStyle = 'rgba(72, 216, 255, 0.06)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([6, 10]);
-        ctx.beginPath();
-        ctx.arc(0, 0, ring.radius, 0, TAU);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
     }
 
-    drawArenaOuterFrame(ctx, state) {
-      const r = state.arenaRadius;
-      ctx.strokeStyle = 'rgba(72, 216, 255, 0.18)';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 9, 0, TAU);
-      ctx.stroke();
+    drawConduitsAndCapacitor(ctx, state, timeSec) {
+      const targetX = 450;
+      const targetY = 540;
 
-      const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
-      rimGrad.addColorStop(0, '#f3ca6d');
-      rimGrad.addColorStop(0.5, '#a87025');
-      rimGrad.addColorStop(1, '#5e3b10');
-      ctx.strokeStyle = rimGrad;
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 6, 0, TAU);
-      ctx.stroke();
-
-      for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * TAU;
-        const inner = i % 6 === 0 ? r + 1 : r + 4;
-        ctx.strokeStyle = i % 6 === 0 ? '#ffe59c' : 'rgba(255, 229, 156, 0.45)';
-        ctx.lineWidth = i % 6 === 0 ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
-        ctx.lineTo(Math.cos(a) * (r + 11), Math.sin(a) * (r + 11));
-        ctx.stroke();
-      }
-    }
-
-    drawConduits(ctx, state, timeSec) {
-      state.switches.forEach((sw) => {
-        const swPos = global.OrreryPhysics.getSwitchWorldPos(sw, state.rings);
-        state.rings.forEach((ring) => {
-          ring.gaps.forEach((gap) => {
-            if (gap.gateId !== sw.gateId) return;
-            const midLocal = (gap.start + gap.end) * 0.5;
-            const worldMid = midLocal + ring.angle;
-            const gx = Math.cos(worldMid) * ring.radius;
-            const gy = Math.sin(worldMid) * ring.radius;
-            const gate = state.gates[gap.gateId];
-            const isOpen = gate && gate.open;
-
-            ctx.save();
-            ctx.strokeStyle = isOpen
-              ? 'rgba(72, 240, 255, 0.45)'
-              : 'rgba(255, 166, 48, 0.22)';
-            ctx.lineWidth = isOpen ? 2.5 : 1.5;
-            ctx.setLineDash([8, 8]);
-            ctx.lineDashOffset = -timeSec * (isOpen ? 45 : 15);
-            ctx.beginPath();
-            ctx.moveTo(swPos.x, swPos.y);
-            ctx.lineTo(gx, gy);
-            ctx.stroke();
-            ctx.restore();
-          });
-        });
-      });
-    }
-
-    drawRings(ctx, state, timeSec) {
-      const { rings, gates, selectedRingIndex } = state;
-
-      rings.forEach((ring, idx) => {
-        const isSelected = idx === selectedRingIndex;
-        const wallHalf = ring.wallHalf || 7;
-        const r = ring.radius;
-
-        const openGaps = ring.gaps
-          .filter((g) => global.OrreryPhysics.getGapState(g, gates))
-          .map((g) => ({
-            start: global.OrreryPhysics.normAngle(g.start + ring.angle),
-            end: global.OrreryPhysics.normAngle(g.end + ring.angle),
-          }));
-
-        if (isSelected) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(72, 216, 255, 0.25)';
-          ctx.lineWidth = wallHalf * 2 + 12;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, TAU);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        const solidArcs = this.computeSolidArcs(openGaps);
-
-        solidArcs.forEach((arc) => {
-          ctx.strokeStyle = '#3c250a';
-          ctx.lineWidth = wallHalf * 2 + 2;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(0, 0, r, arc.start, arc.end);
-          ctx.stroke();
-
-          ctx.strokeStyle = isSelected ? '#ffd875' : ring.color || '#d49a3a';
-          ctx.lineWidth = wallHalf * 2 - 2;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(0, 0, r, arc.start, arc.end);
-          ctx.stroke();
-
-          ctx.strokeStyle = isSelected ? 'rgba(255, 252, 224, 0.85)' : 'rgba(255, 232, 168, 0.5)';
-          ctx.lineWidth = 2.5;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(0, 0, r - 2, arc.start, arc.end);
-          ctx.stroke();
-        });
-
-        ring.gaps.forEach((gap) => {
-          const s = gap.start + ring.angle;
-          const e = gap.end + ring.angle;
-          const isOpen = global.OrreryPhysics.getGapState(gap, gates);
-
-          if (!isOpen && gap.gateId) {
-            const gate = gates[gap.gateId];
-            ctx.save();
-            ctx.strokeStyle = 'rgba(255, 110, 64, 0.85)';
-            ctx.lineWidth = 6;
-            ctx.setLineDash([7, 5]);
-            ctx.beginPath();
-            ctx.arc(0, 0, r, s, e);
-            ctx.stroke();
-            ctx.restore();
-
-            const mid = (s + e) * 0.5;
-            ctx.fillStyle = '#ff6b4a';
-            ctx.beginPath();
-            ctx.arc(Math.cos(mid) * r, Math.sin(mid) * r, 5.5, 0, TAU);
-            ctx.fill();
-            if (gate && gate.timed) {
-              ctx.strokeStyle = '#ffd166';
-              ctx.lineWidth = 1.5;
-              ctx.stroke();
-            }
-          } else {
-            [s, e].forEach((edgeAngle) => {
-              const ex = Math.cos(edgeAngle) * r;
-              const ey = Math.sin(edgeAngle) * r;
-              ctx.fillStyle = isSelected ? '#7ce8ff' : '#ffd166';
-              ctx.beginPath();
-              ctx.arc(ex, ey, wallHalf - 0.5, 0, TAU);
-              ctx.fill();
-            });
-
-            if (gap.gateId && gates[gap.gateId] && gates[gap.gateId].timed) {
-              const gate = gates[gap.gateId];
-              const ratio = Math.max(0, gate.remaining / gate.duration);
-              const span = (e - s) * ratio;
-              ctx.strokeStyle = ratio < 0.28 && Math.floor(timeSec * 8) % 2 === 0 ? '#ff6b4a' : '#48e8ff';
-              ctx.lineWidth = 3.5;
-              ctx.beginPath();
-              ctx.arc(0, 0, r, s, s + span);
-              ctx.stroke();
-            }
-          }
-        });
-
-        for (let t = 0; t < 16; t++) {
-          const localA = (t / 16) * TAU;
-          let insideOpen = false;
-          for (let g = 0; g < ring.gaps.length; g++) {
-            const gap = ring.gaps[g];
-            if (global.OrreryPhysics.getGapState(gap, gates) &&
-                global.OrreryPhysics.isAngleInArc(localA, gap.start, gap.end)) {
-              insideOpen = true;
-              break;
-            }
-          }
-          if (insideOpen) continue;
-          const wa = localA + ring.angle;
-          ctx.fillStyle = '#472c0b';
-          ctx.beginPath();
-          ctx.arc(Math.cos(wa) * r, Math.sin(wa) * r, 2.2, 0, TAU);
-          ctx.fill();
-        }
-
-        const badgeAngle = ring.angle;
-        const bx = Math.cos(badgeAngle) * r;
-        const by = Math.sin(badgeAngle) * r;
-        let badgeInOpen = false;
-        for (let g = 0; g < ring.gaps.length; g++) {
-          if (global.OrreryPhysics.getGapState(ring.gaps[g], gates) &&
-              global.OrreryPhysics.isAngleInArc(0, ring.gaps[g].start, ring.gaps[g].end)) {
-            badgeInOpen = true;
-            break;
-          }
-        }
-        if (!badgeInOpen) {
-          ctx.fillStyle = isSelected ? '#19a7ff' : '#2c1d0a';
-          ctx.strokeStyle = isSelected ? '#ffffff' : '#ffd166';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(bx, by, 10, 0, TAU);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 11px "Segoe UI", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(ring.id), bx, by + 0.5);
-        }
-      });
-    }
-
-    computeSolidArcs(openGaps) {
-      if (!openGaps.length) return [{ start: 0, end: TAU }];
-      const intervals = [];
-      openGaps.forEach((g) => {
-        if (g.start <= g.end) {
-          intervals.push([g.start, g.end]);
-        } else {
-          intervals.push([g.start, TAU]);
-          intervals.push([0, g.end]);
-        }
-      });
-      intervals.sort((a, b) => a[0] - b[0]);
-
-      const merged = [];
-      intervals.forEach((iv) => {
-        if (!merged.length || iv[0] > merged[merged.length - 1][1]) {
-          merged.push([iv[0], iv[1]]);
-        } else {
-          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
-        }
-      });
-
-      const solid = [];
-      let cursor = 0;
-      merged.forEach(([gs, ge]) => {
-        if (gs > cursor + 0.005) {
-          solid.push({ start: cursor, end: gs });
-        }
-        cursor = Math.max(cursor, ge);
-      });
-      if (cursor < TAU - 0.005) {
-        solid.push({ start: cursor, end: TAU });
-      }
-      return solid;
-    }
-
-    drawTargetCore(ctx, state, timeSec) {
-      const { target } = state;
-      const pulse = 1 + 0.08 * Math.sin(timeSec * 4.5);
-      const allSwitchesOpen = state.switches.length > 0 && state.switches.every((sw) => sw.active);
-
-      const glow = ctx.createRadialGradient(target.x, target.y, 4, target.x, target.y, target.r * 1.9);
-      const midGlow = state.levelId === 3
-        ? 'rgba(255, 209, 102, 0.36)'
-        : state.levelId === 2
-          ? 'rgba(72, 216, 255, 0.35)'
-          : 'rgba(28, 175, 255, 0.35)';
-      glow.addColorStop(0, 'rgba(130, 245, 255, 0.88)');
-      glow.addColorStop(0.45, midGlow);
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, target.r * 1.9, 0, TAU);
-      ctx.fill();
-
-      if (allSwitchesOpen) {
+      state.rotors.forEach((rotor) => {
         ctx.save();
-        ctx.translate(target.x, target.y);
-        ctx.strokeStyle = `rgba(255, 226, 154, ${(0.35 + 0.25 * Math.sin(timeSec * 6)).toFixed(3)})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = rotor.dcFlowing ? 'rgba(72, 232, 255, 0.7)' : 'rgba(255, 85, 85, 0.55)';
+        ctx.lineWidth = rotor.dcFlowing ? 4 : 2.5;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = rotor.dcFlowing ? -timeSec * 65 : timeSec * 25;
         ctx.beginPath();
-        ctx.arc(0, 0, target.r * 1.24, 0, TAU);
+        ctx.moveTo(rotor.x, rotor.y + rotor.r + 16);
+        ctx.quadraticCurveTo(rotor.x, 470, targetX, targetY);
         ctx.stroke();
         ctx.restore();
-      }
+      });
 
+      // Central DC Capacitor Gauge Ring
+      const pct = Math.max(0, Math.min(1, state.dcCharge / state.targetCharge));
       ctx.save();
-      ctx.translate(target.x, target.y);
-      ctx.rotate(timeSec * 0.9);
-      ctx.strokeStyle = '#ffd166';
+      ctx.translate(targetX, targetY - 26);
+
+      ctx.fillStyle = '#09142b';
+      ctx.strokeStyle = '#d9a03b';
       ctx.lineWidth = 3;
-      ctx.setLineDash([12, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, target.r * pulse, 0, TAU);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(target.x, target.y);
-      ctx.rotate(-timeSec * 1.4);
-      ctx.strokeStyle = '#7ce8ff';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.arc(0, 0, target.r * 0.68, 0, TAU);
-      ctx.stroke();
-      ctx.restore();
-
-      const coreGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, target.r * 0.45);
-      coreGrad.addColorStop(0, '#ffffff');
-      coreGrad.addColorStop(0.6, '#48e8ff');
-      coreGrad.addColorStop(1, '#0b5ca8');
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, target.r * 0.45, 0, TAU);
+      ctx.arc(0, 0, 44, 0, TAU);
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = '#ffe59c';
-      ctx.font = 'bold 10px "Segoe UI", sans-serif';
+      ctx.strokeStyle = '#48e8ff';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 35, -Math.PI / 2, -Math.PI / 2 + TAU * pct);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('GOAL', target.x, target.y + target.r + 14);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.round(pct * 100)}%`, 0, -4);
+      ctx.fillStyle = '#9eb4d4';
+      ctx.font = 'bold 9px "Segoe UI", sans-serif';
+      ctx.fillText('DC CHARGE', 0, 14);
+      ctx.restore();
     }
 
-    drawSwitches(ctx, state, timeSec) {
-      state.switches.forEach((sw) => {
-        const pos = global.OrreryPhysics.getSwitchWorldPos(sw, state.rings);
-        const gate = state.gates[sw.gateId];
-        const isActive = sw.active;
+    drawRotorsAndEpicycleArms(ctx, state, timeSec) {
+      const Physics = global.OrreryPhysics;
+
+      state.rotors.forEach((rotor, idx) => {
+        const isSelected = idx === state.selectedRotorIndex;
+        const info = Physics.getRotorPolarityInfo(rotor);
+        const blockingArm = Physics.getBlockingRetrogradeArm(state, idx);
+        const needsFlip = !rotor.dcFlowing && !info.inTransition;
+        const flipSoon = info.inTransition && rotor.armPolarity !== info.polarity;
 
         ctx.save();
-        ctx.translate(pos.x, pos.y);
+        ctx.translate(rotor.x, rotor.y);
 
-        if (isActive || sw.flash > 0) {
-          ctx.fillStyle = isActive ? 'rgba(72, 238, 255, 0.25)' : 'rgba(255, 209, 102, 0.35)';
+        // Selection ring
+        if (isSelected) {
+          ctx.strokeStyle = 'rgba(72, 232, 255, 0.32)';
+          ctx.lineWidth = 10;
           ctx.beginPath();
-          ctx.arc(0, 0, sw.r + 9, 0, TAU);
-          ctx.fill();
+          ctx.arc(0, 0, rotor.r + 22, 0, TAU);
+          ctx.stroke();
         }
 
-        ctx.fillStyle = isActive ? '#0d3f5e' : '#3a2409';
-        ctx.strokeStyle = isActive ? '#48e8ff' : '#ffd166';
-        ctx.lineWidth = 3;
+        // Outer brass housing
+        ctx.strokeStyle = '#6f4716';
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.arc(0, 0, sw.r, 0, TAU);
-        ctx.fill();
+        ctx.arc(0, 0, rotor.r + 12, 0, TAU);
         ctx.stroke();
 
-        if (sw.timed && gate && gate.open) {
-          const ratio = Math.max(0, gate.remaining / gate.duration);
-          ctx.strokeStyle = ratio < 0.28 ? '#ff6b4a' : '#7ce8ff';
-          ctx.lineWidth = 4;
+        // Spinning Split-Ring Commutator (+ gold/cyan half vs - bronze/red half)
+        ctx.save();
+        ctx.rotate(rotor.angle);
+
+        // Positive half [-PI/2, +PI/2]
+        ctx.fillStyle = 'rgba(72, 224, 255, 0.25)';
+        ctx.strokeStyle = '#48e8ff';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, rotor.r - 8, -Math.PI / 2 + 0.14, Math.PI / 2 - 0.14);
+        ctx.stroke();
+
+        // Negative half [PI/2, 3PI/2]
+        ctx.strokeStyle = '#d99838';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, rotor.r - 8, Math.PI / 2 + 0.14, (Math.PI * 3) / 2 - 0.14);
+        ctx.stroke();
+
+        // Inner gear spokes
+        ctx.strokeStyle = 'rgba(255, 226, 154, 0.45)';
+        ctx.lineWidth = 2;
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * TAU;
           ctx.beginPath();
-          ctx.arc(0, 0, sw.r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * ratio);
-          ctx.stroke();
-        } else if (!isActive) {
-          const pr = sw.r + 3 + 2.5 * Math.sin(timeSec * 5);
-          ctx.strokeStyle = 'rgba(255, 209, 102, 0.4)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(0, 0, pr, 0, TAU);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (rotor.r - 16), Math.sin(a) * (rotor.r - 16));
           ctx.stroke();
         }
 
-        ctx.fillStyle = isActive ? '#a6f6ff' : '#ffe59c';
-        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        // + and - markings on the spinning rotor halves
+        ctx.fillStyle = '#7ce8ff';
+        ctx.font = 'bold 16px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(sw.label, 0, 0);
+        ctx.fillText('+', rotor.r - 26, 0);
 
+        ctx.fillStyle = '#ffe29a';
+        ctx.fillText('−', -(rotor.r - 26), 0);
         ctx.restore();
-      });
-    }
 
-    drawBumpers(ctx, state) {
-      state.bumpers.forEach((b) => {
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        const scale = 1 + (b.flash || 0) * 0.22;
-        ctx.scale(scale, scale);
+        // Epicycle-Arm Commutator Brushes on Right (0) and Left (PI)
+        const rightSign = rotor.armPolarity === 1 ? '+' : '−';
+        const leftSign = rotor.armPolarity === 1 ? '−' : '+';
+        const flashBoost = rotor.flipFlash * 6;
 
-        const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, b.r);
-        g.addColorStop(0, '#fff2c2');
-        g.addColorStop(0.55, '#e89c30');
-        g.addColorStop(1, '#7a440d');
-        ctx.fillStyle = g;
-        ctx.strokeStyle = b.flash > 0.1 ? '#7ce8ff' : '#ffe29a';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, 0, TAU);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#2d1904';
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r * 0.38, 0, TAU);
-        ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    drawBoosts(ctx, state, timeSec) {
-      state.boosts.forEach((pad) => {
-        const x = Math.cos(pad.angle) * pad.radius;
-        const y = Math.sin(pad.angle) * pad.radius;
-        const dir = pad.angle + (pad.dirOffset != null ? pad.dirOffset : Math.PI / 2);
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(dir);
-
-        const alpha = 0.55 + 0.35 * Math.sin(timeSec * 5) + (pad.flash || 0) * 0.3;
-        ctx.strokeStyle = `rgba(72, 232, 255, ${Math.min(1, alpha)})`;
-        ctx.lineWidth = 2.5;
-        for (let i = -1; i <= 1; i++) {
-          const ox = i * 7;
+        [
+          { angle: 0, sign: rightSign, isPos: rotor.armPolarity === 1 },
+          { angle: Math.PI, sign: leftSign, isPos: rotor.armPolarity === -1 },
+        ].forEach((brush) => {
+          const bx = Math.cos(brush.angle) * (rotor.r + 12);
+          const by = Math.sin(brush.angle) * (rotor.r + 12);
+          ctx.fillStyle = brush.isPos ? '#0d4e73' : '#4a2b09';
+          ctx.strokeStyle = rotor.dcFlowing ? '#48e8ff' : '#ff5555';
+          ctx.lineWidth = 2.5 + flashBoost * 0.25;
           ctx.beginPath();
-          ctx.moveTo(ox - 5, -7);
-          ctx.lineTo(ox + 4, 0);
-          ctx.lineTo(ox - 5, 7);
+          ctx.arc(bx, by, 15 + flashBoost * 0.4, 0, TAU);
+          ctx.fill();
           ctx.stroke();
-        }
-        ctx.restore();
-      });
-    }
 
-    drawGems(ctx, state, timeSec) {
-      state.gems.forEach((gem, idx) => {
-        if (gem.collected) return;
-        const pos = global.OrreryPhysics.getGemWorldPos(gem, state.rings);
-        ctx.save();
-        ctx.translate(pos.x, pos.y);
-        ctx.rotate(timeSec * 2 + idx);
-        const s = 8 + Math.sin(timeSec * 4 + idx) * 1.2;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(brush.sign, bx, by);
+        });
 
-        ctx.fillStyle = '#48e8ff';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
+        // Hub cap & Status prompt
+        ctx.fillStyle = '#1b1104';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(0, -s);
-        ctx.lineTo(s * 0.78, 0);
-        ctx.lineTo(0, s);
-        ctx.lineTo(-s * 0.78, 0);
-        ctx.closePath();
+        ctx.arc(0, 0, 22, 0, TAU);
         ctx.fill();
         ctx.stroke();
+
+        ctx.fillStyle = '#ffe59c';
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`R${rotor.id}`, 0, 0);
+
+        // Status banner above rotor
+        let statusLabel = 'DC FLOWING';
+        let statusColor = '#7df5c3';
+        if (blockingArm) {
+          statusLabel = 'RETROGRADE PASS!';
+          statusColor = '#ff6b6b';
+        } else if (needsFlip || flipSoon) {
+          statusLabel = Math.floor(timeSec * 8) % 2 === 0 ? 'FLIP NOW!' : 'POLARITY SHIFT';
+          statusColor = '#ffd166';
+        }
+
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        ctx.fillText(`${rotor.label} • ${statusLabel}`, 0, -(rotor.r + 36));
+
         ctx.restore();
       });
     }
 
-    drawObstacles(ctx, state, timeSec) {
-      state.obstacles.forEach((obs) => {
-        const pos = global.OrreryPhysics.getObstacleWorldPos(obs);
+    drawRetrogradeArms(ctx, state, timeSec) {
+      const Physics = global.OrreryPhysics;
+
+      state.retrogradeArms.forEach((arm) => {
+        const rotor = state.rotors[arm.rotorIndex];
+        if (!rotor) return;
+        const pos = Physics.getRetrogradeArmState(arm, state.rotors);
+
+        // Draw retrograde orbital track & brush danger arcs at 0 and PI
+        ctx.save();
+        ctx.translate(rotor.x, rotor.y);
+
+        ctx.strokeStyle = 'rgba(255, 85, 85, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, arm.orbitRadius, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Danger arcs over brush contacts
+        [0, Math.PI].forEach((centerA) => {
+          ctx.strokeStyle = pos.blockingBrush ? 'rgba(255, 72, 72, 0.85)' : 'rgba(255, 120, 80, 0.35)';
+          ctx.lineWidth = pos.blockingBrush ? 6 : 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, arm.orbitRadius, centerA - arm.dangerHalfArc, centerA + arm.dangerHalfArc);
+          ctx.stroke();
+        });
+
+        // Connecting epicycle strut from hub to retrograde planetary head
+        ctx.strokeStyle = '#9c3626';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(arm.angle) * 26, Math.sin(arm.angle) * 26);
+        ctx.lineTo(Math.cos(arm.angle) * arm.orbitRadius, Math.sin(arm.angle) * arm.orbitRadius);
+        ctx.stroke();
+        ctx.restore();
+
+        // Retrograde planetary gear head
         ctx.save();
         ctx.translate(pos.x, pos.y);
-        ctx.rotate(timeSec * (obs.hazard ? -2.8 : 1.4));
+        ctx.rotate(-timeSec * 3.5);
 
-        const teeth = obs.hazard ? 8 : 10;
-        ctx.fillStyle = obs.hazard ? '#ff4646' : '#a86b24';
+        const teeth = 8;
+        ctx.fillStyle = arm.hitFlash > 0.1 ? '#ffffff' : '#ff4646';
         for (let i = 0; i < teeth; i++) {
           const a = (i / teeth) * TAU;
           ctx.save();
           ctx.rotate(a);
-          ctx.fillRect(-2.5, obs.r - 3, 5, 6);
+          ctx.fillRect(-2.5, arm.armRadius - 3, 5, 6);
           ctx.restore();
         }
 
-        const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, obs.r);
-        if (obs.hazard) {
-          g.addColorStop(0, '#ffd4d4');
-          g.addColorStop(0.5, '#ff3d3d');
-          g.addColorStop(1, '#7a0d0d');
-        } else {
-          g.addColorStop(0, '#f3ca6d');
-          g.addColorStop(0.6, '#8b591e');
-          g.addColorStop(1, '#3b2208');
-        }
+        const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, arm.armRadius);
+        g.addColorStop(0, '#ffd4d4');
+        g.addColorStop(0.55, '#ff3d3d');
+        g.addColorStop(1, '#6b0a0a');
         ctx.fillStyle = g;
-        ctx.strokeStyle = obs.hazard ? '#ff9999' : '#ffd166';
+        ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, obs.r - 1, 0, TAU);
+        ctx.arc(0, 0, arm.armRadius, 0, TAU);
         ctx.fill();
         ctx.stroke();
-
         ctx.restore();
       });
     }
 
-    drawLauncher(ctx, state, timeSec) {
-      const { launcher, ball } = state;
-      const lx = Math.cos(launcher.angle) * launcher.radius;
-      const ly = Math.sin(launcher.angle) * launcher.radius;
+    drawTiltingBeamAndCrystal(ctx, state, timeSec) {
+      const { beam, crystal } = state;
+      const half = state.beamHalfLen;
+      const cz = state.centerZoneHalf;
 
+      // Pedestal stand
       ctx.save();
-      ctx.translate(lx, ly);
-
-      ctx.fillStyle = '#3c250a';
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#3a2308';
+      ctx.strokeStyle = '#d9a03b';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(0, 0, 18, 0, TAU);
+      ctx.moveTo(beam.x - 36, beam.y + 72);
+      ctx.lineTo(beam.x + 36, beam.y + 72);
+      ctx.lineTo(beam.x + 12, beam.y + 6);
+      ctx.lineTo(beam.x - 12, beam.y + 6);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      if (!ball.launched) {
-        const dir = Math.atan2(launcher.vy, launcher.vx);
-        ctx.rotate(dir);
-        const pulse = 26 + Math.sin(timeSec * 6) * 5;
-        ctx.strokeStyle = '#48e8ff';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(16, 0);
-        ctx.lineTo(16 + pulse, 0);
-        ctx.lineTo(10 + pulse, -6);
-        ctx.moveTo(16 + pulse, 0);
-        ctx.lineTo(10 + pulse, 6);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+      // Tilting Beam Group
+      ctx.translate(beam.x, beam.y);
+      ctx.rotate(beam.angle);
 
-    drawBall(ctx, state, timeSec) {
-      const { ball } = state;
+      // Center safe zone highlight
+      ctx.fillStyle = crystal.centered ? 'rgba(72, 232, 255, 0.28)' : 'rgba(255, 209, 102, 0.14)';
+      ctx.fillRect(-cz, -16, cz * 2, 14);
 
-      for (let i = 0; i < ball.trail.length; i++) {
-        const t = ball.trail[i];
-        const ratio = (i + 1) / ball.trail.length;
-        ctx.fillStyle = `rgba(72, 224, 255, ${(ratio * 0.35).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, ball.r * ratio * 0.82, 0, TAU);
-        ctx.fill();
-      }
-
-      if (ball.invuln > 0 && Math.floor(timeSec * 16) % 2 === 0) {
-        ctx.save();
-        ctx.globalAlpha = 0.45;
-      } else {
-        ctx.save();
-      }
-
-      const halo = ctx.createRadialGradient(ball.x, ball.y, 2, ball.x, ball.y, ball.r * 2.1);
-      halo.addColorStop(0, 'rgba(130, 245, 255, 0.75)');
-      halo.addColorStop(1, 'rgba(20, 130, 255, 0)');
-      ctx.fillStyle = halo;
+      ctx.strokeStyle = crystal.centered ? '#48e8ff' : '#ffd166';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r * 2.1, 0, TAU);
-      ctx.fill();
+      ctx.moveTo(-cz, -18);
+      ctx.lineTo(-cz, -4);
+      ctx.moveTo(cz, -18);
+      ctx.lineTo(cz, -4);
+      ctx.stroke();
 
-      if (ball.launched && state.pulseCooldown <= 0) {
+      // Main brass balance beam
+      const beamGrad = ctx.createLinearGradient(-half, -10, half, 10);
+      beamGrad.addColorStop(0, '#8f5b19');
+      beamGrad.addColorStop(0.5, '#f2ca6d');
+      beamGrad.addColorStop(1, '#8f5b19');
+      ctx.fillStyle = beamGrad;
+      ctx.strokeStyle = '#2d1a05';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-half, -8, half * 2, 16, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Warning edge markers
+      ctx.fillStyle = '#ff5555';
+      ctx.fillRect(-half + 4, -8, 12, 16);
+      ctx.fillRect(half - 16, -8, 12, 16);
+
+      // Fragile Crystal Payload
+      if (!crystal.shattered) {
         ctx.save();
-        ctx.translate(ball.x, ball.y);
-        ctx.rotate(timeSec * 3.2);
-        ctx.strokeStyle = 'rgba(124, 232, 255, 0.65)';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([5, 5]);
+        ctx.translate(crystal.pos, -crystal.r - 8);
+        if (state.invuln > 0 && Math.floor(timeSec * 16) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, crystal.r * 2);
+        glow.addColorStop(0, crystal.centered ? 'rgba(130, 248, 255, 0.78)' : 'rgba(255, 209, 102, 0.6)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(0, 0, ball.r + 5, 0, TAU);
+        ctx.arc(0, 0, crystal.r * 2, 0, TAU);
+        ctx.fill();
+
+        const cGrad = ctx.createLinearGradient(-crystal.r, -crystal.r, crystal.r, crystal.r);
+        cGrad.addColorStop(0, '#ffffff');
+        cGrad.addColorStop(0.5, crystal.centered ? '#48e8ff' : '#ffd166');
+        cGrad.addColorStop(1, '#1462b8');
+        ctx.fillStyle = cGrad;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -crystal.r - 4);
+        ctx.lineTo(crystal.r * 0.85, 0);
+        ctx.lineTo(0, crystal.r + 2);
+        ctx.lineTo(-crystal.r * 0.85, 0);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
+
+        // Fracture cracks if integrity < maxIntegrity
+        if (state.integrity < state.maxIntegrity) {
+          ctx.strokeStyle = '#ff5555';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-4, -8);
+          ctx.lineTo(2, -1);
+          ctx.lineTo(-3, 6);
+          if (state.integrity === 1) {
+            ctx.moveTo(5, -6);
+            ctx.lineTo(0, 2);
+            ctx.lineTo(6, 9);
+          }
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
-      const speed = Math.hypot(ball.vx, ball.vy);
-      if (ball.launched && speed > 40) {
-        const nx = ball.vx / speed;
-        const ny = ball.vy / speed;
-        ctx.strokeStyle = 'rgba(255, 232, 168, 0.75)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ball.x + nx * (ball.r + 2), ball.y + ny * (ball.r + 2));
-        ctx.lineTo(ball.x + nx * (ball.r + 10), ball.y + ny * (ball.r + 10));
-        ctx.stroke();
-      }
-
-      const grad = ctx.createRadialGradient(
-        ball.x - ball.r * 0.35,
-        ball.y - ball.r * 0.35,
-        2,
-        ball.x,
-        ball.y,
-        ball.r
-      );
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.42, '#7ce8ff');
-      grad.addColorStop(0.85, '#1982e6');
-      grad.addColorStop(1, '#0b3878');
-
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.6;
+      // Fulcrum pin
+      ctx.fillStyle = '#ffe59c';
+      ctx.strokeStyle = '#3b2208';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, TAU);
+      ctx.arc(0, 0, 9, 0, TAU);
       ctx.fill();
       ctx.stroke();
 
       ctx.restore();
+
+      // Label under beam
+      ctx.fillStyle = crystal.centered ? '#7df5c3' : '#ffd166';
+      ctx.font = 'bold 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        crystal.centered ? 'CRYSTAL CENTERED • FAST CHARGE' : 'TILT BEAM (A/D) TO CENTER CRYSTAL',
+        beam.x,
+        beam.y + 92
+      );
     }
 
     drawParticles(ctx) {
