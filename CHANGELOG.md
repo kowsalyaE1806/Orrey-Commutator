@@ -1,17 +1,10 @@
 # Changelog
 
-All notable changes to **Orrery Commutator** are documented in this file.
-
-## [1.0.0] - 2026-12-09
-
-### Added
-- 2D steampunk-space mechanical sports gameplay rendered on HTML5 Canvas.
-- Three progressive playable arenas:
-  - Level 1: Orbital Training
-  - Level 2: Mechanical Arena (timed chrono switches & moving gear hazards)
-  - Level 3: Cosmic Championship (4 interconnected rings & Grand Vault seal)
-- Sub-stepped circular arc collision and momentum transfer physics engine (`js/physics.js`).
-- Procedural Web Audio API synthesizer and clockwork ambient music loop (`js/audio.js`).
-- Persistent localStorage scoreboard, best times, and Gold/Silver/Bronze medals (`js/storage.js`).
-- Automated Node.js verification suite (`tests/verify.js`).
-- Accessibility support: keyboard `:focus-visible`, ARIA live announcements, `prefers-reduced-motion`, and tab-visibility auto-pause.
+## G0707 Specification Alignment
+- Rebuilt core gameplay around **epicycle-arm commutator (flip-driven sports)** mechanics on split-ring DC rotors (`js/physics.js`, `js/renderer.js`).
+- Replaced prior 3-level ring-ball layout with **exact 2 playable levels** matching G0707 (`js/levels.js`):
+  - **Level 1**: Controlled Tutorial Room (single rotor, no retrograde planetary arms cycling).
+  - **Level 2**: Retrograde Finale (dual rotors, cycling retrograde planetary arms, crystal beam balance).
+- Added tilting brass balance beam and fragile crystal payload with integrity (`3/3`), center boost zone, fall-off detection, and retrograde hit jolts.
+- Updated HUD (`DC Charge %`, `Amps`, `Crystal Integrity`, `Score`, `Combo`, `Timer`) and instant `Space` / `Q` / `E` / `A` / `D` / `R` controls (`index.html`, `css/style.css`, `js/main.js`).
+- Upgraded automated verification suite (`tests/verify.js`) to simulate winning clearances, crystal fall-off loss, retrograde arm collisions, and 2-level storage persistence.

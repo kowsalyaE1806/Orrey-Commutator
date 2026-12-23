@@ -1,251 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Orrery Commutator — Mechanical Space Sports Game</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/storage.js"></script>
-  <script defer src="js/physics.js"></script>
-  <script defer src="js/levels.js"></script>
-  <script defer src="js/renderer.js"></script>
-  <script defer src="js/main.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orrery Commutator — Flip-Driven Celestial Sports</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <div id="app">
     <!-- MAIN MENU -->
-    <section id="screen-menu" class="screen active" aria-label="Main Menu">
-      <div class="menu-card glass-brass">
-        <img src="assets/orrery-emblem.svg" alt="Orrery Commutator Emblem" class="menu-emblem">
-        <div class="eyebrow">CELESTIAL CLOCKWORK SPORTS ARENA</div>
-        <h1 class="game-title">ORRERY COMMUTATOR</h1>
-        <p class="menu-tagline">
-          Rotate brass planetary rings, trip mechanical &amp; chrono switches, and channel the plasma orb into the Solar Core.
-        </p>
-
-        <div class="menu-actions">
-          <button id="btn-start-game" class="btn btn-primary btn-lg">Start Game</button>
-          <button id="btn-level-select" class="btn btn-secondary">Level Select</button>
-          <button id="btn-instructions" class="btn btn-secondary">Instructions</button>
-          <button id="btn-scoreboard" class="btn btn-secondary">Scoreboard</button>
+    <section id="screen-menu" class="screen active">
+      <div class="menu-panel glass-panel">
+        <div class="brand-header">
+          <img src="assets/orrery-emblem.svg" alt="Orrery Emblem" class="brand-emblem" />
+          <div>
+            <p class="eyebrow">BRASS CELESTIAL SPORTS • G0707</p>
+            <h1>ORRERY COMMUTATOR</h1>
+          </div>
         </div>
-
+        <p class="tagline">
+          Control epicycle-arm commutator networks within brass celestial orreries to keep direct current flowing as rotors spin while keeping a fragile crystal payload centered on a tilting beam, timing every adjustment around retrograde planetary arms.
+        </p>
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg">Start Game</button>
+          <button id="btn-levels" class="btn btn-secondary">Select Level (2)</button>
+          <button id="btn-instructions" class="btn btn-secondary">How To Play</button>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span class="stat-label">LEVELS CLEARED</span>
+            <span id="stat-levels" class="stat-value">0 / 2</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">COMBINED SCORE</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">GOLD MEDALS</span>
+            <span id="stat-gold" class="stat-value">0 / 2</span>
+          </div>
+        </div>
         <div class="menu-footer">
-          <button id="btn-menu-mute" class="btn btn-ghost" type="button">Audio: ON</button>
-          <span class="version-badge">3 Official Arenas • HTML5 Canvas</span>
+          <button id="btn-sound-menu" class="btn btn-ghost">Sound: ON</button>
+          <button id="btn-reset-records" class="btn btn-ghost danger-text">Reset Records</button>
         </div>
       </div>
     </section>
 
-    <!-- LEVEL SELECTION -->
-    <section id="screen-levels" class="screen" aria-label="Level Selection">
-      <div class="panel-card glass-brass">
-        <div class="panel-header">
+    <!-- LEVEL SELECT -->
+    <section id="screen-levels" class="screen">
+      <div class="sub-panel glass-panel">
+        <div class="sub-header">
           <div>
-            <div class="eyebrow">SELECT ARENA</div>
-            <h2>Orrery Circuits</h2>
+            <p class="eyebrow">SELECT ARENA</p>
+            <h2>Orrery Chambers</h2>
           </div>
-          <button id="btn-levels-back" class="btn btn-ghost">Back to Menu</button>
+          <button id="btn-back-levels" class="btn btn-secondary">Back to Menu</button>
         </div>
-        <div id="level-grid" class="level-grid"></div>
+        <div id="level-cards" class="level-grid two-col"></div>
       </div>
     </section>
 
     <!-- INSTRUCTIONS -->
-    <section id="screen-instructions" class="screen" aria-label="Instructions">
-      <div class="panel-card glass-brass instructions-panel">
-        <div class="panel-header">
+    <section id="screen-instructions" class="screen">
+      <div class="sub-panel glass-panel">
+        <div class="sub-header">
           <div>
-            <div class="eyebrow">PILOT BRIEFING</div>
-            <h2>How to Play</h2>
+            <p class="eyebrow">OPERATOR MANUAL</p>
+            <h2>Epicycle-Arm Commutator Guide</h2>
           </div>
-          <button id="btn-instructions-back" class="btn btn-ghost">Back to Menu</button>
+          <button id="btn-back-instructions" class="btn btn-secondary">Back to Menu</button>
         </div>
-
-        <div class="instructions-grid">
-          <div class="info-block">
-            <h3>Objective</h3>
-            <p>
-              Launch the charged plasma energy ball into the outer orbit, rotate the concentric brass rings to align open chutes, activate commutator switches to unlock sealed gates, and guide the ball into the glowing central <strong>Solar Core</strong> before time expires.
-            </p>
-            <h3>Controls</h3>
-            <ul class="control-list">
-              <li><kbd>1</kbd>–<kbd>4</kbd> or <kbd>W</kbd>/<kbd>S</kbd> or <kbd>Tab</kbd> — Select Ring</li>
-              <li><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> — Rotate Selected Ring</li>
-              <li><strong>Mouse Drag</strong> on any ring — Rotate directly</li>
-              <li><kbd>Space</kbd> — Launch Ball / Fire Kinetic Pulse</li>
-              <li><kbd>P</kbd> / <kbd>Esc</kbd> — Pause &nbsp;|&nbsp; <kbd>R</kbd> — Restart &nbsp;|&nbsp; <kbd>M</kbd> — Mute</li>
-            </ul>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Epicycle-Arm Flip</h3>
+            <p>Each spinning split-ring rotor swaps polarity (<strong>+</strong> cyan / <strong>−</strong> brass) every half turn. Press <kbd>Space</kbd>, <kbd>Q</kbd>/<kbd>E</kbd>, or click a rotor to flip its commutator brushes and keep DC flowing.</p>
           </div>
-
-          <div class="info-block">
-            <h3>Mechanical Elements</h3>
-            <ul class="legend-list">
-              <li><span class="dot dot-gold"></span><strong>Rotating Rings:</strong> Solid brass tracks with open chutes and rotating momentum transfer.</li>
-              <li><span class="dot dot-cyan"></span><strong>Commutator Switches:</strong> Roll over glowing pads to open sealed shutters. Timed switches show a countdown ring!</li>
-              <li><span class="dot dot-blue"></span><strong>Boost Chevrons &amp; Bumpers:</strong> Accelerate your orb and rack up combo points.</li>
-              <li><span class="dot dot-red"></span><strong>Plasma Overload Blades:</strong> Moving red hazards drain 1 Energy Shield on contact.</li>
-              <li><span class="dot dot-gem"></span><strong>Energy Gems:</strong> Collect diamonds along orbital paths for bonus score.</li>
-            </ul>
+          <div class="guide-card">
+            <h3>2. Balance Crystal Beam</h3>
+            <p>Use <kbd>A</kbd> / <kbd>D</kbd> (or <kbd>←</kbd> / <kbd>→</kbd>, or hold the beam buttons) to tilt the brass beam and keep the fragile crystal payload inside the cyan center zone for boost charging.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Dodge Retrograde Arms</h3>
+            <p>In Level 2, cycling retrograde planetary arms sweep across the brush contacts. Wait until the red danger arc clears before flipping, or the impact jolts the beam and cracks the crystal!</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Keyboard Shortcuts</h3>
+            <p><kbd>Space</kbd> Flip Active Rotor • <kbd>Q</kbd>/<kbd>E</kbd> Flip R1/R2 • <kbd>A</kbd>/<kbd>D</kbd> Tilt Beam • <kbd>P</kbd> Pause • <kbd>R</kbd> Instant Restart • <kbd>M</kbd> Mute</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCOREBOARD -->
-    <section id="screen-scoreboard" class="screen" aria-label="Scoreboard">
-      <div class="panel-card glass-brass">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">HALL OF COMMUTATORS</div>
-            <h2>Scoreboard &amp; Records</h2>
-          </div>
-          <div class="header-actions">
-            <button id="btn-clear-records" class="btn btn-danger-outline">Reset Records</button>
-            <button id="btn-scoreboard-back" class="btn btn-ghost">Back to Menu</button>
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen">
+      <header class="hud-bar glass-panel">
+        <div class="hud-left">
+          <span id="hud-level" class="hud-pill">L1 · Controlled Tutorial Room</span>
+          <div class="charge-wrap">
+            <span class="hud-label">DC CHARGE</span>
+            <div class="charge-bar">
+              <div id="hud-charge-bar" class="charge-bar-fill"></div>
+            </div>
+            <strong id="hud-charge">0%</strong>
           </div>
         </div>
-        <div id="scoreboard-content" class="scoreboard-content"></div>
-      </div>
-    </section>
-
-    <!-- ACTIVE GAMEPLAY -->
-    <section id="screen-game" class="screen game-layout" aria-label="Game Arena">
-      <header class="hud-bar glass-brass">
-        <div class="hud-brand">
-          <span id="hud-level-badge" class="level-pill">LEVEL 1</span>
-          <strong id="hud-level-name">Orbital Training</strong>
-        </div>
-
         <div class="hud-metrics">
-          <div class="metric-box">
-            <span class="metric-label">SCORE</span>
-            <span id="hud-score" class="metric-value">0</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">COMBO</span>
-            <span id="hud-combo" class="metric-value cyan">x1</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">TIME</span>
-            <span id="hud-timer" class="metric-value gold">01:35</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">SHIELDS</span>
-            <span id="hud-shields" class="metric-value">3 / 3</span>
-          </div>
+          <div class="metric"><span class="hud-label">AMPS</span><strong id="hud-amps">120 A</strong></div>
+          <div class="metric"><span class="hud-label">CRYSTAL</span><strong id="hud-integrity">♦♦♦ (3/3)</strong></div>
+          <div class="metric"><span class="hud-label">SCORE</span><strong id="hud-score">0</strong></div>
+          <div class="metric"><span class="hud-label">COMBO</span><strong id="hud-combo">x1</strong></div>
+          <div class="metric"><span class="hud-label">TIME</span><strong id="hud-timer">01:30</strong></div>
         </div>
-
-        <div class="hud-buttons">
-          <button id="btn-hud-mute" class="btn btn-sm btn-ghost" title="Toggle Audio (M)">Mute</button>
-          <button id="btn-hud-restart" class="btn btn-sm btn-secondary" title="Restart Level (R)">Restart</button>
-          <button id="btn-hud-pause" class="btn btn-sm btn-primary" title="Pause (P)">Pause</button>
+        <div class="hud-actions">
+          <button id="btn-sound-game" class="btn btn-sm btn-ghost">Sound: ON</button>
+          <button id="btn-pause" class="btn btn-sm btn-secondary">Pause</button>
+          <button id="btn-restart" class="btn btn-sm btn-secondary">Restart</button>
+          <button id="btn-menu-top" class="btn btn-sm btn-ghost">Menu</button>
         </div>
       </header>
 
-      <main class="arena-workspace">
-        <div class="canvas-stage">
-          <canvas id="game-canvas" width="900" height="900" aria-label="Orrery Commutator 2D Orbital Arena"></canvas>
-          <div id="tutorial-banner" class="tutorial-banner hidden" role="status" aria-live="polite"></div>
+      <main class="arena-layout">
+        <div class="canvas-shell glass-panel">
+          <canvas id="game-canvas" width="900" height="900"></canvas>
+
+          <!-- PAUSE OVERLAY -->
+          <div id="overlay-pause" class="overlay">
+            <div class="modal glass-panel">
+              <p class="eyebrow">SIMULATION PAUSED</p>
+              <h2>Orrery Halted</h2>
+              <p class="modal-sub">Resume DC commutation or restart the chamber.</p>
+              <div class="modal-actions">
+                <button id="btn-resume" class="btn btn-primary">Resume</button>
+                <button id="btn-pause-restart" class="btn btn-secondary">Restart</button>
+                <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEVEL 1 WIN OVERLAY -->
+          <div id="overlay-win" class="overlay">
+            <div class="modal glass-panel">
+              <p class="eyebrow">DIRECT CURRENT STABILIZED</p>
+              <h2 id="win-title">Level 1 Complete!</h2>
+              <p id="win-subtitle" class="modal-sub">Circuit stabilized.</p>
+              <div id="win-medal" class="medal-badge medal-GOLD">GOLD MEDAL</div>
+              <div class="modal-stats">
+                <div><span>Score</span><strong id="win-score">0</strong></div>
+                <div><span>Time</span><strong id="win-time">0.0s</strong></div>
+                <div><span>Perfect Flips</span><strong id="win-perfect">0</strong></div>
+              </div>
+              <div class="modal-actions">
+                <button id="btn-next-level" class="btn btn-primary">Proceed to Level 2: Finale</button>
+                <button id="btn-win-replay" class="btn btn-secondary">Replay</button>
+                <button id="btn-win-menu" class="btn btn-ghost">Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FINALE CHAMPIONSHIP VICTORY OVERLAY -->
+          <div id="overlay-championship" class="overlay">
+            <div class="modal glass-panel">
+              <p class="eyebrow">ORRERY COMMUTATOR CHAMPION</p>
+              <h2>Retrograde Finale Mastered!</h2>
+              <p class="modal-sub">You sustained full DC flow through cycling retrograde arms while keeping the fragile crystal intact!</p>
+              <div class="modal-stats">
+                <div><span>Total Best Score</span><strong id="champ-score">0</strong></div>
+                <div><span>Gold Medals</span><strong id="champ-gold">0 / 2</strong></div>
+              </div>
+              <div class="modal-actions">
+                <button id="btn-champ-replay" class="btn btn-primary">Play Again From Level 1</button>
+                <button id="btn-champ-menu" class="btn btn-secondary">Main Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME OVER OVERLAY -->
+          <div id="overlay-gameover" class="overlay">
+            <div class="modal glass-panel">
+              <p class="eyebrow">CIRCUIT FAULT</p>
+              <h2>Crystal Payload Lost</h2>
+              <p id="gameover-reason" class="modal-sub danger-text">Circuit interrupted.</p>
+              <div class="modal-actions">
+                <button id="btn-retry" class="btn btn-primary">Instant Restart (R)</button>
+                <button id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <aside class="control-console glass-brass">
-          <div class="console-section">
-            <div class="console-title">ORBITAL OBJECTIVE</div>
-            <div id="objective-list" class="objective-list"></div>
-          </div>
-
-          <div class="console-section">
-            <div class="console-title">PLANETARY RINGS</div>
-            <div id="ring-selector" class="ring-selector"></div>
-            <div class="rotate-controls">
-              <button id="btn-rot-ccw" class="btn btn-secondary rotate-btn" type="button">⟲ Left (A)</button>
-              <button id="btn-rot-cw" class="btn btn-secondary rotate-btn" type="button">Right (D) ⟳</button>
-            </div>
-          </div>
-
-          <div class="console-section">
-            <div class="console-title">COMMUTATOR ACTUATOR</div>
-            <button id="btn-action-pulse" class="btn btn-primary btn-pulse" type="button">
-              LAUNCH BALL (SPACE)
-            </button>
-            <div class="pulse-bar-wrap">
-              <div id="pulse-bar-fill" class="pulse-bar-fill"></div>
-            </div>
-            <p class="console-tip">Tip: Drag directly on any brass ring with your mouse to spin it smoothly.</p>
-          </div>
-
-          <div class="console-footer">
-            <button id="btn-console-menu" class="btn btn-ghost btn-sm" type="button">Main Menu</button>
-          </div>
-        </aside>
       </main>
 
-      <!-- PAUSE OVERLAY -->
-      <div id="overlay-pause" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div class="modal-card glass-brass">
-          <div class="eyebrow">SYSTEM SUSPENDED</div>
-          <h2>Game Paused</h2>
-          <p id="pause-level-subtitle" class="modal-sub">Orrery mechanisms locked in stasis.</p>
-          <div class="modal-actions">
-            <button id="btn-resume" class="btn btn-primary">Resume</button>
-            <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
-            <button id="btn-pause-levels" class="btn btn-secondary">Level Select</button>
-            <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
-          </div>
+      <footer class="control-console glass-panel">
+        <div class="console-group">
+          <span class="console-label">TILT BEAM</span>
+          <button id="btn-tilt-left" class="btn btn-control">◀ Tilt Left (A)</button>
+          <button id="btn-tilt-right" class="btn btn-control">Tilt Right (D) ▶</button>
         </div>
-      </div>
-
-      <!-- LEVEL COMPLETE OVERLAY -->
-      <div id="overlay-level-complete" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div class="modal-card glass-brass">
-          <div class="eyebrow">ORBITAL CIRCUIT CLEARED</div>
-          <h2 id="complete-title">Level Complete!</h2>
-          <div id="complete-medal" class="medal-badge">GOLD MEDAL</div>
-          <div id="complete-breakdown" class="score-breakdown"></div>
-          <div class="modal-actions">
-            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
-            <button id="btn-replay-level" class="btn btn-secondary">Replay Level</button>
-            <button id="btn-complete-levels" class="btn btn-ghost">Level Select</button>
-          </div>
+        <div id="hud-hint" class="hud-hint">Flip commutator [Space] to keep DC flowing.</div>
+        <div class="console-group">
+          <span class="console-label">COMMUTATOR</span>
+          <button id="btn-flip-r1" class="btn btn-control is-selected">Flip R1 (Q)</button>
+          <button id="btn-flip-r2" class="btn btn-control">Flip R2 (E)</button>
+          <button id="btn-flip-active" class="btn btn-primary btn-sm">Flip Active (Space)</button>
         </div>
-      </div>
-
-      <!-- CHAMPIONSHIP VICTORY OVERLAY -->
-      <div id="overlay-championship" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div class="modal-card glass-brass championship-card">
-          <div class="trophy-crest">★ COSMIC CHAMPION ★</div>
-          <h2>Championship Victory!</h2>
-          <p class="modal-sub">
-            You mastered all three clockwork arenas and harmonized the Grand Orrery Commutator!
-          </p>
-          <div id="champ-medal" class="medal-badge">GRAND ASTROLABE</div>
-          <div id="champ-breakdown" class="score-breakdown"></div>
-          <div class="modal-actions">
-            <button id="btn-champ-play-again" class="btn btn-primary">Play Again (Lv 1)</button>
-            <button id="btn-champ-scoreboard" class="btn btn-secondary">View Scoreboard</button>
-            <button id="btn-champ-menu" class="btn btn-ghost">Main Menu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- GAME OVER OVERLAY -->
-      <div id="overlay-gameover" class="modal-overlay hidden" role="dialog" aria-modal="true">
-        <div class="modal-card glass-brass gameover-card">
-          <div class="eyebrow danger-text">COMMUTATOR FAULT</div>
-          <h2>Game Over</h2>
-          <p id="gameover-reason" class="modal-sub">Energy depleted before reaching the Solar Core.</p>
-          <div id="gameover-stats" class="score-breakdown"></div>
-          <div class="modal-actions">
-            <button id="btn-retry-level" class="btn btn-primary">Retry Level</button>
-            <button id="btn-gameover-levels" class="btn btn-secondary">Level Select</button>
-            <button id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
-          </div>
-        </div>
-      </div>
+      </footer>
     </section>
   </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
