@@ -9,7 +9,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- MAIN MENU -->
     <section id="screen-menu" class="screen active">
       <div class="menu-panel glass-panel">
         <div class="brand-header">
@@ -24,13 +23,13 @@
         </p>
         <div class="menu-actions">
           <button id="btn-play" class="btn btn-primary btn-lg">Start Game</button>
-          <button id="btn-levels" class="btn btn-secondary">Select Level (2)</button>
+          <button id="btn-levels" class="btn btn-secondary">Select Level (5)</button>
           <button id="btn-instructions" class="btn btn-secondary">How To Play</button>
         </div>
         <div class="stats-strip">
           <div class="stat-box">
             <span class="stat-label">LEVELS CLEARED</span>
-            <span id="stat-levels" class="stat-value">0 / 2</span>
+            <span id="stat-levels" class="stat-value">0 / 5</span>
           </div>
           <div class="stat-box">
             <span class="stat-label">COMBINED SCORE</span>
@@ -38,7 +37,7 @@
           </div>
           <div class="stat-box">
             <span class="stat-label">GOLD MEDALS</span>
-            <span id="stat-gold" class="stat-value">0 / 2</span>
+            <span id="stat-gold" class="stat-value">0 / 5</span>
           </div>
         </div>
         <div class="menu-footer">
@@ -48,7 +47,6 @@
       </div>
     </section>
 
-    <!-- LEVEL SELECT -->
     <section id="screen-levels" class="screen">
       <div class="sub-panel glass-panel">
         <div class="sub-header">
@@ -58,11 +56,10 @@
           </div>
           <button id="btn-back-levels" class="btn btn-secondary">Back to Menu</button>
         </div>
-        <div id="level-cards" class="level-grid two-col"></div>
+        <div id="level-cards" class="level-grid"></div>
       </div>
     </section>
 
-    <!-- INSTRUCTIONS -->
     <section id="screen-instructions" class="screen">
       <div class="sub-panel glass-panel">
         <div class="sub-header">
@@ -82,18 +79,17 @@
             <p>Use <kbd>A</kbd> / <kbd>D</kbd> (or <kbd>←</kbd> / <kbd>→</kbd>, or hold the beam buttons) to tilt the brass beam and keep the fragile crystal payload inside the cyan center zone for boost charging.</p>
           </div>
           <div class="guide-card">
-            <h3>3. Dodge Retrograde Arms</h3>
-            <p>In Level 2, cycling retrograde planetary arms sweep across the brush contacts. Wait until the red danger arc clears before flipping, or the impact jolts the beam and cracks the crystal!</p>
+            <h3>3. Dodge Planetary Arms</h3>
+            <p>From Level 2 onward, cycling retrograde planetary arms sweep across brush contacts. Wait until the red danger arc clears before flipping, or the impact jolts the beam and cracks the crystal!</p>
           </div>
           <div class="guide-card">
             <h3>4. Keyboard Shortcuts</h3>
-            <p><kbd>Space</kbd> Flip Active Rotor • <kbd>Q</kbd>/<kbd>E</kbd> Flip R1/R2 • <kbd>A</kbd>/<kbd>D</kbd> Tilt Beam • <kbd>P</kbd> Pause • <kbd>R</kbd> Instant Restart • <kbd>M</kbd> Mute</p>
+            <p><kbd>Space</kbd> Flip Active • <kbd>Q</kbd>/<kbd>E</kbd>/<kbd>F</kbd>/<kbd>C</kbd> or <kbd>1</kbd>–<kbd>4</kbd> Flip R1–R4 • <kbd>A</kbd>/<kbd>D</kbd> Tilt Beam • <kbd>P</kbd> Pause • <kbd>R</kbd> Restart • <kbd>M</kbd> Mute</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- GAMEPLAY SCREEN -->
     <section id="screen-game" class="screen">
       <header class="hud-bar glass-panel">
         <div class="hud-left">
@@ -125,7 +121,6 @@
         <div class="canvas-shell glass-panel">
           <canvas id="game-canvas" width="900" height="900"></canvas>
 
-          <!-- PAUSE OVERLAY -->
           <div id="overlay-pause" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">SIMULATION PAUSED</p>
@@ -139,7 +134,6 @@
             </div>
           </div>
 
-          <!-- LEVEL 1 WIN OVERLAY -->
           <div id="overlay-win" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">DIRECT CURRENT STABILIZED</p>
@@ -152,22 +146,21 @@
                 <div><span>Perfect Flips</span><strong id="win-perfect">0</strong></div>
               </div>
               <div class="modal-actions">
-                <button id="btn-next-level" class="btn btn-primary">Proceed to Level 2: Finale</button>
+                <button id="btn-next-level" class="btn btn-primary">Proceed to Next Level</button>
                 <button id="btn-win-replay" class="btn btn-secondary">Replay</button>
                 <button id="btn-win-menu" class="btn btn-ghost">Menu</button>
               </div>
             </div>
           </div>
 
-          <!-- FINALE CHAMPIONSHIP VICTORY OVERLAY -->
           <div id="overlay-championship" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">ORRERY COMMUTATOR CHAMPION</p>
-              <h2>Retrograde Finale Mastered!</h2>
-              <p class="modal-sub">You sustained full DC flow through cycling retrograde arms while keeping the fragile crystal intact!</p>
+              <h2>Cosmic Grand Finale Mastered!</h2>
+              <p class="modal-sub">You sustained full DC flow across all five chambers and cycling planetary arms while keeping the fragile crystal intact!</p>
               <div class="modal-stats">
                 <div><span>Total Best Score</span><strong id="champ-score">0</strong></div>
-                <div><span>Gold Medals</span><strong id="champ-gold">0 / 2</strong></div>
+                <div><span>Gold Medals</span><strong id="champ-gold">0 / 5</strong></div>
               </div>
               <div class="modal-actions">
                 <button id="btn-champ-replay" class="btn btn-primary">Play Again From Level 1</button>
@@ -176,7 +169,6 @@
             </div>
           </div>
 
-          <!-- GAME OVER OVERLAY -->
           <div id="overlay-gameover" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">CIRCUIT FAULT</p>
@@ -202,6 +194,8 @@
           <span class="console-label">COMMUTATOR</span>
           <button id="btn-flip-r1" class="btn btn-control is-selected">Flip R1 (Q)</button>
           <button id="btn-flip-r2" class="btn btn-control">Flip R2 (E)</button>
+          <button id="btn-flip-r3" class="btn btn-control">Flip R3 (F)</button>
+          <button id="btn-flip-r4" class="btn btn-control">Flip R4 (C)</button>
           <button id="btn-flip-active" class="btn btn-primary btn-sm">Flip Active (Space)</button>
         </div>
       </footer>
