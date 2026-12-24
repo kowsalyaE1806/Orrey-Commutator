@@ -1,7 +1,5 @@
 /**
- * Automated Node.js verification suite for G0707 Orrery Commutator.
- * Validates exact 2-level G0707 specification, DC commutation, retrograde collisions,
- * tilting beam crystal balance, win/lose conditions, and storage persistence.
+ * Automated Node.js verification suite for G0707 Orrery Commutator (5 levels).
  */
 'use strict';
 
@@ -46,9 +44,8 @@ function createSandbox() {
 }
 
 function runSuite() {
-  console.log('=== G0707 Orrery Commutator Verification ===');
+  console.log('=== G0707 Orrery Commutator Verification (5 Levels) ===');
 
-  // 1. Check required files exist
   const requiredFiles = [
     'index.html',
     'css/style.css',
@@ -74,31 +71,35 @@ function runSuite() {
 
   const { OrreryLevels, OrreryPhysics, OrreryStorage } = sandbox;
 
-  // 2. Verify exact 2 playable levels matching G0707 spec
-  assert.strictEqual(OrreryLevels.LEVELS.length, 2, 'G0707 requires exactly 2 playable levels');
-  const lvl1Template = OrreryLevels.createLevelState(1);
-  const lvl2Template = OrreryLevels.createLevelState(2);
-  assert.strictEqual(lvl1Template.retrogradeArms.length, 0, 'Level 1 must not have retrograde arms cycling');
-  assert(lvl2Template.retrogradeArms.length >= 2, 'Level 2 finale must include cycling retrograde planetary arms');
-  console.log('[PASS] Exact 2 levels verified (L1 tutorial without retrograde arms, L2 finale with retrograde arms)');
+  assert.strictEqual(OrreryLevels.LEVELS.length, 5, 'Expected 5 playable levels');
+  const lvl1 = OrreryLevels.createLevelState(1);
+  const lvl2 = OrreryLevels.createLevelState(2);
+  const lvl3 = OrreryLevels.createLevelState(3);
+  const lvl4 = OrreryLevels.createLevelState(4);
+  const lvl5 = OrreryLevels.createLevelState(5);
+  assert.strictEqual(lvl1.retrogradeArms.length, 0, 'Level 1 must not have retrograde arms cycling');
+  assert.strictEqual(lvl2.rotors.length, 2, 'Level 2 must have 2 rotors');
+  assert.strictEqual(lvl3.rotors.length, 3, 'Level 3 must have 3 rotors');
+  assert.strictEqual(lvl4.rotors.length, 3, 'Level 4 must have 3 rotors');
+  assert.strictEqual(lvl4.retrogradeArms.length, 3, 'Level 4 must have 3 planetary arms');
+  assert.strictEqual(lvl5.rotors.length, 4, 'Level 5 finale must have 4 rotors');
+  assert.strictEqual(lvl5.retrogradeArms.length, 4, 'Level 5 finale must have 4 planetary arms');
+  console.log('[PASS] All 5 levels structure verified');
 
-  // 3. Simulate winning playthroughs for both Level 1 and Level 2 at 60 Hz
-  [1, 2].forEach((levelId) => {
+  [1, 2, 3, 4, 5].forEach((levelId) => {
     const state = OrreryLevels.createLevelState(levelId);
     let won = false;
     let lost = null;
     const dt = 1 / 60;
-    const maxSteps = 60 * 50; // 50s cap (well within 90s/105s limits)
+    const maxSteps = 60 * 65;
 
     for (let step = 0; step < maxSteps && !won && !lost; step++) {
       state.elapsedTime += dt;
       state.timeRemaining -= dt;
 
-      // Active crystal beam balancing controller
       const desiredAngle = Math.max(-0.22, Math.min(0.22, -(state.crystal.pos * 0.004 + state.crystal.vel * 0.0025)));
       state.beam.tiltInput = desiredAngle > state.beam.angle ? 1 : -1;
 
-      // Epicycle commutator flips when rotor crosses polarity transition & no retrograde arm blocks brush
       state.rotors.forEach((rotor, idx) => {
         const info = OrreryPhysics.getRotorPolarityInfo(rotor);
         const blocking = OrreryPhysics.getBlockingRetrogradeArm(state, idx);
@@ -122,7 +123,6 @@ function runSuite() {
     console.log(`[PASS] Level ${levelId} simulated clear verified (${state.elapsedTime.toFixed(1)}s, score ${Math.round(state.score)})`);
   });
 
-  // 4. Verify crystal beam fall-off lose state on steep tilt
   const fallState = OrreryLevels.createLevelState(1);
   let fell = false;
   for (let i = 0; i < 60 * 6 && !fell; i++) {
@@ -135,9 +135,8 @@ function runSuite() {
   assert(fell && fallState.crystal.shattered, 'Steep beam tilt must cause crystal payload fall-off lose state');
   console.log('[PASS] Crystal beam fall-off lose state verified');
 
-  // 5. Verify retrograde planetary arm collision penalty & shattering in Level 2
   const retroState = OrreryLevels.createLevelState(2);
-  retroState.retrogradeArms[0].angle = 0; // Directly obstructing Rotor 1 brush zone
+  retroState.retrogradeArms[0].angle = 0;
   let retroHit = false;
   OrreryPhysics.flipEpicycleArm(retroState, 0, {
     onRetrogradeCollision: () => { retroHit = true; },
@@ -146,14 +145,15 @@ function runSuite() {
   assert.strictEqual(retroState.integrity, 2, 'Retrograde collision must reduce crystal integrity by 1');
   console.log('[PASS] Retrograde planetary arm collision verified');
 
-  // 6. Verify 2-level Storage persistence
   OrreryStorage.clearRecords();
-  const res = OrreryStorage.recordLevelResult(1, 'Controlled Tutorial Room', 2400, 30, 36);
-  assert.strictEqual(res.medal, 'GOLD');
+  [1, 2, 3, 4, 5].forEach((id) => {
+    const res = OrreryStorage.recordLevelResult(id, `Level ${id}`, 2200 + id * 400, 28 + id, 36 + id * 6);
+    assert.strictEqual(res.medal, 'GOLD');
+  });
   const stats = OrreryStorage.getSummaryStats();
-  assert.strictEqual(stats.completedCount, 1);
-  assert.strictEqual(stats.goldCount, 1);
-  console.log('[PASS] Storage & medal summary verified');
+  assert.strictEqual(stats.completedCount, 5);
+  assert.strictEqual(stats.goldCount, 5);
+  console.log('[PASS] 5-level storage & medal summary verified');
 
   console.log('ALL G0707 VERIFICATION CHECKS PASSED!');
 }
