@@ -1,41 +1,21 @@
 /**
  * Physics & Commutator Network Engine for G0707 Orrery Commutator.
- * Simulates spinning split-ring DC rotors, epicycle-arm flip polarity matching,
- * cycling retrograde planetary arms with sprite collision windows,
- * and fragile crystal payload balance on a tilting brass beam.
  */
 (function (global) {
   'use strict';
 
   const TAU = Math.PI * 2;
 
-  /**
-   * Normalize angle in radians to [0, 2π).
-   * @param {number} a
-   * @returns {number}
-   */
   function normAngle(a) {
     let res = a % TAU;
     if (res < 0) res += TAU;
     return res;
   }
 
-  /**
-   * Clamp a numeric value to [min, max].
-   * @param {number} val
-   * @param {number} min
-   * @param {number} max
-   * @returns {number}
-   */
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
   }
 
-  /**
-   * Compute the rotor's natural brush polarity (+1 or -1) and whether it is in the split-ring transition gap.
-   * @param {Object} rotor
-   * @returns {{ polarity: number, inTransition: boolean, cosVal: number }}
-   */
   function getRotorPolarityInfo(rotor) {
     const cosVal = Math.cos(rotor.angle);
     return {
@@ -45,27 +25,14 @@
     };
   }
 
-  /**
-   * Compute world position and brush-block state of a retrograde planetary arm.
-   * @param {Object} arm
-   * @param {Array} rotors
-   * @returns {{ x: number, y: number, blockingBrush: boolean }}
-   */
   function getRetrogradeArmState(arm, rotors) {
     const rotor = rotors[arm.rotorIndex] || rotors[0];
     const x = rotor.x + Math.cos(arm.angle) * arm.orbitRadius;
     const y = rotor.y + Math.sin(arm.angle) * arm.orbitRadius;
-    // Brush contacts sit at horizontal axis (0 and PI); arm blocks flips when sweeping near 0 or PI
     const blockingBrush = Math.abs(Math.sin(arm.angle)) < Math.sin(arm.dangerHalfArc || 0.38);
     return { x, y, blockingBrush };
   }
 
-  /**
-   * Check whether a rotor's brush zone is currently obstructed by a cycling retrograde planetary arm.
-   * @param {Object} state
-   * @param {number} rotorIndex
-   * @returns {Object|null}
-   */
   function getBlockingRetrogradeArm(state, rotorIndex) {
     for (let i = 0; i < state.retrogradeArms.length; i++) {
       const arm = state.retrogradeArms[i];
@@ -76,14 +43,6 @@
     return null;
   }
 
-  /**
-   * Flip the epicycle commutator arm polarity on the given rotor index.
-   * Detects retrograde arm collisions and perfect transition timing.
-   * @param {Object} state
-   * @param {number} rotorIndex
-   * @param {Object} callbacks
-   * @returns {boolean}
-   */
   function flipEpicycleArm(state, rotorIndex, callbacks = {}) {
     const rotor = state.rotors[rotorIndex];
     if (!rotor) return false;
@@ -96,8 +55,7 @@
         state.invuln = 1.15;
         state.integrity = Math.max(0, state.integrity - 1);
         state.multiplier = 1;
-        // Retrograde collision jolts the tilting beam
-        const joltDir = rotorIndex === 0 ? -1 : 1;
+        const joltDir = rotorIndex % 2 === 0 ? -1 : 1;
         state.crystal.vel += joltDir * 95;
         state.beam.angle = clamp(state.beam.angle + joltDir * 0.08, -state.beam.maxAngle, state.beam.maxAngle);
         if (callbacks.onRetrogradeCollision) {
@@ -136,12 +94,6 @@
     return true;
   }
 
-  /**
-   * Advance one simulation frame (sub-stepped for smooth crystal beam dynamics).
-   * @param {Object} state
-   * @param {number} dt
-   * @param {Object} callbacks
-   */
   function stepSimulation(state, dt, callbacks = {}) {
     if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
     if (state.comboTimer > 0) {
@@ -149,7 +101,6 @@
       if (state.comboTimer <= 0) state.multiplier = 1;
     }
 
-    // Rotate DC rotors & retrograde planetary arms
     state.rotors.forEach((rotor) => {
       rotor.angle = normAngle(rotor.angle + rotor.omega * dt);
       if (rotor.flipFlash > 0) rotor.flipFlash = Math.max(0, rotor.flipFlash - dt * 3.0);
@@ -160,7 +111,6 @@
       if (arm.hitFlash > 0) arm.hitFlash = Math.max(0, arm.hitFlash - dt * 2.5);
     });
 
-    // Evaluate DC polarity alignment across all rotors
     let alignedCount = 0;
     let anyShorted = false;
     state.rotors.forEach((rotor) => {
@@ -195,13 +145,11 @@
     const flowRatio = state.rotors.length ? alignedCount / state.rotors.length : 0;
     state.dcAmps = Math.round(flowRatio * 120);
 
-    // Update tilting beam & crystal payload physics (4 substeps)
     const SUBSTEPS = 4;
     const subDt = dt / SUBSTEPS;
     const { beam, crystal } = state;
 
     for (let s = 0; s < SUBSTEPS; s++) {
-      // Player tilt input + subtle oscillatory orrery rotor torque drift
       const rotorDrift = Math.sin(state.elapsedTime * 1.45 + (state.rotors[0]?.angle || 0)) * state.beamTorqueDrift;
       const shortJitter = anyShorted ? Math.sin(state.elapsedTime * 14) * 0.28 : 0;
       const tiltSpeed = 1.35;
@@ -212,13 +160,11 @@
         beam.maxAngle
       );
 
-      // Crystal sliding along tilted beam
       const accel = state.beamGravity * Math.sin(beam.angle);
       crystal.vel += accel * subDt;
       crystal.vel *= Math.pow(state.beamFriction, subDt * 60);
       crystal.pos += crystal.vel * subDt;
 
-      // Check beam edge fall-off
       if (Math.abs(crystal.pos) > state.beamHalfLen - crystal.r * 0.35) {
         crystal.shattered = true;
         if (callbacks.onCrystalFall) {
@@ -230,7 +176,6 @@
 
     crystal.centered = Math.abs(crystal.pos) <= state.centerZoneHalf;
 
-    // Charge DC Capacitor when DC is flowing
     if (flowRatio > 0 && !anyShorted) {
       const centerBoost = crystal.centered ? state.centerBonusMultiplier : 0.72;
       const gain = state.chargeRate * flowRatio * centerBoost * dt;

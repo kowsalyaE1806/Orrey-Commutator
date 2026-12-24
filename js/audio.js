@@ -1,7 +1,5 @@
 /**
  * Procedural Web Audio API synthesizer for G0707 Orrery Commutator.
- * Generates epicycle commutator flip snaps, DC flow hums, combo chimes,
- * retrograde jam alarms, and crystal integrity effects with zero external assets.
  */
 (function (global) {
   'use strict';

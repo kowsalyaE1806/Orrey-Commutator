@@ -31,7 +31,7 @@
     currentScreen: 'menu',
     currentLevelId: 1,
     simState: null,
-    status: 'idle', // 'idle' | 'playing' | 'paused' | 'won' | 'lost'
+    status: 'idle',
     lastTimestamp: 0,
     totalTime: 0,
     lastTimerSec: -1,
@@ -119,16 +119,14 @@
   }
 
   function updateConsoleControlsVisibility(state) {
-    const btnR2 = document.getElementById('btn-flip-r2');
-    const btnR1 = document.getElementById('btn-flip-r1');
-    if (btnR1) {
-      btnR1.classList.toggle('is-selected', state.selectedRotorIndex === 0);
-    }
-    if (btnR2) {
-      const hasR2 = state.rotors.length > 1;
-      btnR2.style.display = hasR2 ? 'inline-flex' : 'none';
-      btnR2.classList.toggle('is-selected', state.selectedRotorIndex === 1);
-    }
+    const buttonIds = ['btn-flip-r1', 'btn-flip-r2', 'btn-flip-r3', 'btn-flip-r4'];
+    buttonIds.forEach((id, idx) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const visible = idx < state.rotors.length;
+      btn.style.display = visible ? 'inline-flex' : 'none';
+      btn.classList.toggle('is-selected', state.selectedRotorIndex === idx);
+    });
   }
 
   function updateHint(state) {
@@ -139,7 +137,7 @@
     const activeRotor = state.rotors[state.selectedRotorIndex];
 
     if (blocking) {
-      hintEl.textContent = `WARNING: Retrograde arm crossing Rotor ${activeRotor.id} brushes — wait before flipping!`;
+      hintEl.textContent = `WARNING: Planetary arm crossing Rotor ${activeRotor.id} brushes — wait before flipping!`;
       hintEl.className = 'hud-hint warn';
       return;
     }
@@ -157,8 +155,12 @@
     }
     if (state.levelId === 1) {
       hintEl.textContent = 'Tutorial: Flip commutator [Space] as the split ring turns (+/−), and balance beam [A/D] to charge 100% DC.';
+    } else if (state.levelId === 2) {
+      hintEl.textContent = 'Arena: Time R1 [Q] & R2 [E] flips between retrograde passes while keeping the crystal centered [A/D].';
+    } else if (state.levelId <= 4) {
+      hintEl.textContent = 'Triad Network: Coordinate R1 [Q], R2 [E] & R3 [F] flips around planetary arms while balancing [A/D].';
     } else {
-      hintEl.textContent = 'Finale: Time R1 [Q] & R2 [E] flips between retrograde passes while keeping the crystal centered [A/D].';
+      hintEl.textContent = 'Finale: Coordinate R1 [Q], R2 [E], R3 [F] & R4 [C] around planetary passes while keeping crystal centered [A/D].';
     }
     hintEl.className = 'hud-hint';
   }
@@ -234,6 +236,7 @@
       document.getElementById('win-score').textContent = finalScore.toLocaleString();
       document.getElementById('win-time').textContent = `${s.elapsedTime.toFixed(1)}s`;
       document.getElementById('win-perfect').textContent = `${s.perfectFlips}`;
+      document.getElementById('btn-next-level').textContent = `Proceed to Level ${s.levelId + 1}`;
       showOverlay('win');
     }
     updateHUD();
@@ -428,14 +431,14 @@
       }
     });
 
-    // Epicycle Commutator Flip Console Buttons
     document.getElementById('btn-flip-active').addEventListener('click', () => {
       if (appState.simState) flipRotor(appState.simState.selectedRotorIndex);
     });
     document.getElementById('btn-flip-r1').addEventListener('click', () => flipRotor(0));
     document.getElementById('btn-flip-r2').addEventListener('click', () => flipRotor(1));
+    document.getElementById('btn-flip-r3').addEventListener('click', () => flipRotor(2));
+    document.getElementById('btn-flip-r4').addEventListener('click', () => flipRotor(3));
 
-    // Tilt Hold Buttons
     const tiltLeftBtn = document.getElementById('btn-tilt-left');
     const tiltRightBtn = document.getElementById('btn-tilt-right');
     tiltLeftBtn.addEventListener('pointerdown', () => { appState.holdTiltLeft = true; });
@@ -448,7 +451,6 @@
     tiltLeftBtn.addEventListener('pointerleave', () => { appState.holdTiltLeft = false; });
     tiltRightBtn.addEventListener('pointerleave', () => { appState.holdTiltRight = false; });
 
-    // Canvas Pointer Controls: click rotor to flip OR hold lower beam zone to tilt left/right
     canvas.addEventListener('pointerdown', (e) => {
       const s = appState.simState;
       if (!s || appState.status !== 'playing') return;
@@ -476,7 +478,6 @@
       appState.pointerTilt = 0;
     });
 
-    // Keyboard Controls
     window.addEventListener('keydown', (e) => {
       if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         if (appState.currentScreen === 'game') e.preventDefault();
@@ -491,6 +492,10 @@
           flipRotor(0);
         } else if (e.code === 'KeyE' || e.code === 'Digit2') {
           flipRotor(1);
+        } else if (e.code === 'KeyF' || e.code === 'Digit3') {
+          flipRotor(2);
+        } else if (e.code === 'KeyC' || e.code === 'Digit4') {
+          flipRotor(3);
         } else if (e.code === 'KeyP' || e.code === 'Escape') {
           togglePause();
         } else if (e.code === 'KeyR') {

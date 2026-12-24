@@ -1,7 +1,5 @@
 /**
  * Steampunk & Deep-Space 2D Canvas Renderer for G0707 Orrery Commutator.
- * Renders spinning split-ring DC rotors, flip-driven epicycle commutator arms,
- * cycling retrograde planetary arms, live DC plasma conduits, and the tilting crystal payload beam.
  */
 (function (global) {
   'use strict';
@@ -117,7 +115,6 @@
         ctx.fill();
       }
 
-      // Subtle decorative astrolabe gear behind the orrery
       ctx.save();
       ctx.translate(450, 320);
       ctx.rotate(this.bgGearAngle);
@@ -153,7 +150,6 @@
         ctx.restore();
       });
 
-      // Central DC Capacitor Gauge Ring
       const pct = Math.max(0, Math.min(1, state.dcCharge / state.targetCharge));
       ctx.save();
       ctx.translate(targetX, targetY - 26);
@@ -196,7 +192,6 @@
         ctx.save();
         ctx.translate(rotor.x, rotor.y);
 
-        // Selection ring
         if (isSelected) {
           ctx.strokeStyle = 'rgba(72, 232, 255, 0.32)';
           ctx.lineWidth = 10;
@@ -205,18 +200,15 @@
           ctx.stroke();
         }
 
-        // Outer brass housing
         ctx.strokeStyle = '#6f4716';
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.arc(0, 0, rotor.r + 12, 0, TAU);
         ctx.stroke();
 
-        // Spinning Split-Ring Commutator (+ gold/cyan half vs - bronze/red half)
         ctx.save();
         ctx.rotate(rotor.angle);
 
-        // Positive half [-PI/2, +PI/2]
         ctx.fillStyle = 'rgba(72, 224, 255, 0.25)';
         ctx.strokeStyle = '#48e8ff';
         ctx.lineWidth = 10;
@@ -224,14 +216,12 @@
         ctx.arc(0, 0, rotor.r - 8, -Math.PI / 2 + 0.14, Math.PI / 2 - 0.14);
         ctx.stroke();
 
-        // Negative half [PI/2, 3PI/2]
         ctx.strokeStyle = '#d99838';
         ctx.lineWidth = 10;
         ctx.beginPath();
         ctx.arc(0, 0, rotor.r - 8, Math.PI / 2 + 0.14, (Math.PI * 3) / 2 - 0.14);
         ctx.stroke();
 
-        // Inner gear spokes
         ctx.strokeStyle = 'rgba(255, 226, 154, 0.45)';
         ctx.lineWidth = 2;
         for (let k = 0; k < 4; k++) {
@@ -242,7 +232,6 @@
           ctx.stroke();
         }
 
-        // + and - markings on the spinning rotor halves
         ctx.fillStyle = '#7ce8ff';
         ctx.font = 'bold 16px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
@@ -253,7 +242,6 @@
         ctx.fillText('−', -(rotor.r - 26), 0);
         ctx.restore();
 
-        // Epicycle-Arm Commutator Brushes on Right (0) and Left (PI)
         const rightSign = rotor.armPolarity === 1 ? '+' : '−';
         const leftSign = rotor.armPolarity === 1 ? '−' : '+';
         const flashBoost = rotor.flipFlash * 6;
@@ -279,7 +267,6 @@
           ctx.fillText(brush.sign, bx, by);
         });
 
-        // Hub cap & Status prompt
         ctx.fillStyle = '#1b1104';
         ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 2.5;
@@ -294,7 +281,6 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(`R${rotor.id}`, 0, 0);
 
-        // Status banner above rotor
         let statusLabel = 'DC FLOWING';
         let statusColor = '#7df5c3';
         if (blockingArm) {
@@ -307,7 +293,7 @@
 
         ctx.fillStyle = statusColor;
         ctx.font = 'bold 12px "Segoe UI", sans-serif';
-        ctx.fillText(`${rotor.label} • ${statusLabel}`, 0, -(rotor.r + 36));
+        ctx.fillText(`${rotor.label} • ${statusLabel}`, 0, -(rotor.r + 44));
 
         ctx.restore();
       });
@@ -321,7 +307,6 @@
         if (!rotor) return;
         const pos = Physics.getRetrogradeArmState(arm, state.rotors);
 
-        // Draw retrograde orbital track & brush danger arcs at 0 and PI
         ctx.save();
         ctx.translate(rotor.x, rotor.y);
 
@@ -333,7 +318,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Danger arcs over brush contacts
         [0, Math.PI].forEach((centerA) => {
           ctx.strokeStyle = pos.blockingBrush ? 'rgba(255, 72, 72, 0.85)' : 'rgba(255, 120, 80, 0.35)';
           ctx.lineWidth = pos.blockingBrush ? 6 : 3;
@@ -342,7 +326,6 @@
           ctx.stroke();
         });
 
-        // Connecting epicycle strut from hub to retrograde planetary head
         ctx.strokeStyle = '#9c3626';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -351,7 +334,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Retrograde planetary gear head
         ctx.save();
         ctx.translate(pos.x, pos.y);
         ctx.rotate(-timeSec * 3.5);
@@ -386,7 +368,6 @@
       const half = state.beamHalfLen;
       const cz = state.centerZoneHalf;
 
-      // Pedestal stand
       ctx.save();
       ctx.fillStyle = '#3a2308';
       ctx.strokeStyle = '#d9a03b';
@@ -400,11 +381,9 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tilting Beam Group
       ctx.translate(beam.x, beam.y);
       ctx.rotate(beam.angle);
 
-      // Center safe zone highlight
       ctx.fillStyle = crystal.centered ? 'rgba(72, 232, 255, 0.28)' : 'rgba(255, 209, 102, 0.14)';
       ctx.fillRect(-cz, -16, cz * 2, 14);
 
@@ -417,7 +396,6 @@
       ctx.lineTo(cz, -4);
       ctx.stroke();
 
-      // Main brass balance beam
       const beamGrad = ctx.createLinearGradient(-half, -10, half, 10);
       beamGrad.addColorStop(0, '#8f5b19');
       beamGrad.addColorStop(0.5, '#f2ca6d');
@@ -430,12 +408,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Warning edge markers
       ctx.fillStyle = '#ff5555';
       ctx.fillRect(-half + 4, -8, 12, 16);
       ctx.fillRect(half - 16, -8, 12, 16);
 
-      // Fragile Crystal Payload
       if (!crystal.shattered) {
         ctx.save();
         ctx.translate(crystal.pos, -crystal.r - 8);
@@ -467,7 +443,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Fracture cracks if integrity < maxIntegrity
         if (state.integrity < state.maxIntegrity) {
           ctx.strokeStyle = '#ff5555';
           ctx.lineWidth = 1.6;
@@ -485,7 +460,6 @@
         ctx.restore();
       }
 
-      // Fulcrum pin
       ctx.fillStyle = '#ffe59c';
       ctx.strokeStyle = '#3b2208';
       ctx.lineWidth = 2;
@@ -496,7 +470,6 @@
 
       ctx.restore();
 
-      // Label under beam
       ctx.fillStyle = crystal.centered ? '#7df5c3' : '#ffd166';
       ctx.font = 'bold 12px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
