@@ -48,6 +48,7 @@ function runSuite() {
 
   const requiredFiles = [
     'index.html',
+    'walkthrough.html',
     'css/style.css',
     'js/storage.js',
     'js/audio.js',
@@ -55,6 +56,7 @@ function runSuite() {
     'js/physics.js',
     'js/renderer.js',
     'js/main.js',
+    'js/walkthrough.js',
     'assets/favicon.svg',
     'assets/orrery-emblem.svg',
   ];
