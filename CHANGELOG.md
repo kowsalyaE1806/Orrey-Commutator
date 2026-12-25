@@ -1,5 +1,10 @@
 # Changelog
 
+## Single-Stretch Walkthrough Video Reference
+- Added `walkthrough.html` and `js/walkthrough.js` providing complete play rules and a continuous single-stretch walkthrough video reference player (plus `.webm` export) for every level (Levels 1–5).
+- Linked the walkthrough video page directly from `index.html` (`Walkthrough Videos` button on Menu and `Watch Level Videos` in How To Play).
+- Added file presence checks for `walkthrough.html` and `js/walkthrough.js` in `tests/verify.js`.
+
 ## 5-Level Expansion (Levels 3–5)
 - Added 3 new playable levels (`js/levels.js`, `js/storage.js`):
   - **Level 3 — Triad Relay Chamber**: 3 rotors + 2 flanking retrograde planetary arms.

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orrery Commutator — Play Rules &amp; Single-Stretch Walkthrough Videos</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: auto;
+      min-height: 100vh;
+    }
+    .wt-page {
+      width: min(1160px, 96vw);
+      margin: 18px auto 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .wt-header {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .wt-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .wt-player-card,
+    .wt-rules-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wt-level-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wt-tab {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+    .wt-tab.active {
+      background: linear-gradient(135deg, #c98624 0%, #f0be5b 100%);
+      color: #1c1002;
+      border-color: #ffe29a;
+    }
+    .wt-stage {
+      width: 100%;
+      background: #03060f;
+      border: 1px solid rgba(72, 232, 255, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+    #wt-composite-canvas {
+      display: block;
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      aspect-ratio: 900 / 1040;
+    }
+    .wt-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .wt-scrubber {
+      flex: 1;
+      min-width: 140px;
+      accent-color: #48e8ff;
+      cursor: pointer;
+    }
+    .wt-timecode {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--cyan);
+      min-width: 96px;
+      text-align: right;
+    }
+    .wt-rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wt-rule-item {
+      background: rgba(5, 13, 28, 0.78);
+      border: 1px solid rgba(217, 160, 59, 0.28);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .wt-rule-item h3 {
+      color: var(--brass-light);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .wt-rule-item p {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .wt-strategy-box {
+      background: rgba(10, 32, 60, 0.72);
+      border: 1px solid rgba(72, 232, 255, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .wt-strategy-box h3 {
+      color: var(--cyan);
+      font-size: 0.94rem;
+      margin-bottom: 5px;
+    }
+    .wt-strategy-box p {
+      color: var(--text-main);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .wt-status {
+      font-size: 0.8rem;
+      color: var(--mint);
+      min-height: 18px;
+    }
+    @media (max-width: 920px) {
+      .wt-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wt-page">
+    <header class="wt-header glass-panel">
+      <div>
+        <p class="eyebrow">PLAY RULES &amp; SINGLE-STRETCH WALKTHROUGH VIDEO REFERENCE</p>
+        <h1>Orrery Commutator — All 5 Level Clear Guides</h1>
+      </div>
+      <div class="console-group">
+        <a href="index.html" class="btn btn-primary">Play Live Game</a>
+      </div>
+    </header>
+
+    <section class="wt-layout">
+      <!-- LEFT: SINGLE-STRETCH VIDEO REFERENCE PLAYER -->
+      <div class="wt-player-card glass-panel">
+        <div class="sub-header">
+          <div>
+            <p class="eyebrow">CONTINUOUS START-TO-FINISH CLEAR</p>
+            <h2 id="wt-video-title">Level 1 — Controlled Tutorial Room</h2>
+          </div>
+          <button id="wt-download-webm" class="btn btn-secondary btn-sm">Download .webm Video</button>
+        </div>
+
+        <div id="wt-level-tabs" class="wt-level-tabs">
+          <button class="btn btn-control wt-tab active" data-level="1">Level 1</button>
+          <button class="btn btn-control wt-tab" data-level="2">Level 2</button>
+          <button class="btn btn-control wt-tab" data-level="3">Level 3</button>
+          <button class="btn btn-control wt-tab" data-level="4">Level 4</button>
+          <button class="btn btn-control wt-tab" data-level="5">Level 5</button>
+        </div>
+
+        <div class="wt-stage">
+          <canvas id="wt-composite-canvas" width="900" height="1040"></canvas>
+        </div>
+
+        <div class="wt-controls">
+          <button id="wt-play-pause" class="btn btn-primary btn-sm">Pause</button>
+          <button id="wt-replay" class="btn btn-secondary btn-sm">Restart Stretch</button>
+          <button id="wt-speed" class="btn btn-ghost btn-sm">Speed: 1x</button>
+          <input id="wt-scrubber" class="wt-scrubber" type="range" min="0" max="100" value="0" />
+          <span id="wt-timecode" class="wt-timecode">00:00 / 00:00</span>
+        </div>
+        <p id="wt-status" class="wt-status">Playing continuous single-stretch walkthrough from 0% to 100% Victory.</p>
+      </div>
+
+      <!-- RIGHT: COMPLETE PLAY RULES & PER-LEVEL STRATEGY -->
+      <div class="wt-rules-card glass-panel">
+        <p class="eyebrow">OFFICIAL PLAY RULES</p>
+        <h2>How To Finish Every Level</h2>
+
+        <div class="wt-rule-list">
+          <div class="wt-rule-item">
+            <h3>1. Match Rotor Split-Ring Polarity</h3>
+            <p>Each rotor has a cyan (<strong>+</strong>) half and amber (<strong>−</strong>) half. When the split ring passes a brush, flip the commutator (<kbd>Space</kbd>, <kbd>Q</kbd>/<kbd>E</kbd>/<kbd>F</kbd>/<kbd>C</kbd>, <kbd>1</kbd>–<kbd>4</kbd>, or click the rotor) so its polarity stays aligned for DC flow.</p>
+          </div>
+          <div class="wt-rule-item">
+            <h3>2. Balance the Crystal on the Beam</h3>
+            <p>Hold <kbd>A</kbd> / <kbd>←</kbd> (Tilt Left) and <kbd>D</kbd> / <kbd>→</kbd> (Tilt Right) to counteract rotor torque drift. Keeping the crystal diamond inside the glowing cyan center zone unlocks a <strong>1.45x–1.60x DC charge boost</strong>. Never let it fall off the red beam tips.</p>
+          </div>
+          <div class="wt-rule-item">
+            <h3>3. Wait for Retrograde Planetary Arms</h3>
+            <p>From Level 2 onward, red planetary arms orbit the brush contacts. While a planetary head enters the red danger arc (<strong>RETROGRADE PASS!</strong>), wait ~0.7s for it to clear before flipping — flipping into a passing arm cracks integrity (−1) and jolts the beam.</p>
+          </div>
+          <div class="wt-rule-item">
+            <h3>4. Reach 100% DC Charge Before Time Expires</h3>
+            <p>Protect all <strong>3 Crystal Integrity</strong> points and maintain DC alignment to fill the central capacitor to <strong>100%</strong>. Flipping near the transition gap earns <strong>PERFECT</strong> bonuses up to a <strong>x5 Combo</strong>.</p>
+          </div>
+        </div>
+
+        <div id="wt-level-strategy" class="wt-strategy-box">
+          <h3>Level 1 Clear Plan</h3>
+          <p>Focus on rhythm: flip R1 ([Space] or [Q]) every ~2.9s when polarity swaps, while tapping [A]/[D] to hold the crystal in the wide center zone.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/levels.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/walkthrough.js"></script>
+</body>
+</html>

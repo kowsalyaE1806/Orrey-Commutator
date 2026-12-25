@@ -39,6 +39,7 @@ npm test
 ## Project Structure
 
 - `index.html` — Single-screen layout, HUD bars, 5-level selector, overlays, and 4-rotor commutator console
+- `walkthrough.html` — Complete Play Rules & interactive single-stretch walkthrough video reference player (with `.webm` export) for Levels 1–5
 - `css/style.css` — Steampunk brass & deep-space visual theme
 - `js/levels.js` — 5-level configuration (`Controlled Tutorial Room` through `Cosmic Grand Finale`)
 - `js/physics.js` — Split-ring polarity tracking, epicycle flip timing, retrograde collision windows, and sub-stepped crystal beam balance
@@ -46,4 +47,5 @@ npm test
 - `js/audio.js` — Procedural Web Audio API SFX & ambient clockwork music
 - `js/storage.js` — LocalStorage records and Gold/Silver/Bronze medal tracking across all 5 chambers
 - `js/main.js` — RequestAnimationFrame loop, input handling, and HUD updates
+- `js/walkthrough.js` — Single-stretch level clear replay engine & `.webm` recorder
 - `tests/verify.js` — Automated gameplay physics & 5-level verification suite
